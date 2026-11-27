@@ -1,0 +1,45 @@
+import { useState } from 'react'
+import { Screen } from '../../components/Shell'
+import { TopUpSheet, WithdrawSheet } from '../../components/Money'
+import { me, useStore, wallet } from '../../data/store'
+import { ago, inr } from '../../lib'
+
+export default function Wallet() {
+  useStore()
+  const u = me()!
+  const w = wallet(u.id)
+  const [top, setTop] = useState(false)
+  const [out, setOut] = useState(false)
+  const ic: Record<string, string> = { topup: '➕', held: '🛡️', released: '✅', refund: '↩️', earning: '🛻', withdraw: '🏦' }
+  return (
+    <Screen title="Wallet" back>
+      <div className="page">
+        <div className="card dark">
+          <div className="small" style={{ opacity: .8 }}>Available balance · बैलेंस</div>
+          <div className="big" style={{ fontSize: 42, color: 'var(--sarson)' }}>{inr(w.balance)}</div>
+          {u.role === 'farmer' && <div className="small" style={{ opacity: .85 }}>🛡️ {inr(w.held)} held safely for your loads</div>}
+          <div className="btns mt16">
+            {u.role === 'farmer' ? <button className="btn sun" onClick={() => setTop(true)}>➕ Add money</button> : <button className="btn sun" onClick={() => setOut(true)}>🏦 Withdraw to UPI</button>}
+            {u.role === 'farmer' ? <button className="btn ghost" style={{ color: 'var(--paper)', borderColor: 'rgba(255,255,255,.3)' }} onClick={() => setOut(true)}>Withdraw</button> : <button className="btn ghost" style={{ color: 'var(--paper)', borderColor: 'rgba(255,255,255,.3)' }} onClick={() => setTop(true)}>Add money</button>}
+          </div>
+        </div>
+        <div className="card mt12">
+          <b>🛡️ How payment security works</b>
+          <div className="tl mt8">
+            <div className="st done"><span className="b">1</span><div><b>Farmer pays at booking</b><div>Price is locked; money goes into Saanjha, not to anyone yet.</div></div></div>
+            <div className="st done"><span className="b">2</span><div><b>Saanjha holds it</b><div>If the trip is cancelled before pickup, it comes straight back.</div></div></div>
+            <div className="st done"><span className="b">3</span><div><b>Released on delivery</b><div>Driver enters the farmer's delivery code → money lands in the driver's wallet → withdraw to UPI.</div></div></div>
+          </div>
+        </div>
+        <div className="sec">Transactions</div>
+        {w.txns.length === 0 && <div className="empty">No transactions yet.</div>}
+        {w.txns.map((t) => (
+          <div key={t.id} className="li"><span className="ic">{ic[t.kind]}</span><span className="grow small">{t.note}<div className="tiny muted">{ago(t.at)}</div></span>
+            {t.amount !== 0 && <span className={'amt ' + (t.amount > 0 ? 'plus' : 'minus')}>{t.amount > 0 ? '+' : '−'}{inr(Math.abs(t.amount))}</span>}</div>
+        ))}
+      </div>
+      <TopUpSheet open={top} onClose={() => setTop(false)} />
+      {out && <WithdrawSheet open={out} onClose={() => setOut(false)} />}
+    </Screen>
+  )
+}
