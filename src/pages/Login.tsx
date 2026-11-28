@@ -4,6 +4,8 @@ import { createUser, findUser, login } from '../data/store'
 import { VILLAGES } from '../data/geo'
 import type { Role, VehicleType } from '../data/types'
 import { Mark } from '../components/Shell'
+import { ChevronRight, MessageSquareText, Smartphone, Sprout, Truck } from '../components/Icons'
+import { ChevronLeft } from 'lucide-react'
 
 export default function Login() {
   const nav = useNavigate()
@@ -48,18 +50,18 @@ export default function Login() {
           <div className="stack mt24">
             <div className="label">Who are you? <span className="hi">आप कौन हैं?</span></div>
             <button className={'rolecard' + (role === 'farmer' ? ' sel' : '')} onClick={() => { setRole('farmer'); setStep('phone') }}>
-              <span className="e">🧑‍🌾</span><span><b>Farmer / Shipper</b><span className="hi muted">किसान · माल भेजना है</span></span>
+              <span className="e"><Sprout size={30} /></span><span className="grow"><b>Farmer / Shipper</b><span className="hi muted">किसान · माल भेजना है</span></span><ChevronRight size={22} className="muted" />
             </button>
             <button className={'rolecard' + (role === 'driver' ? ' sel' : '')} onClick={() => { setRole('driver'); setStep('phone') }}>
-              <span className="e">🛻</span><span><b>Driver / Owner</b><span className="hi muted">ड्राइवर · गाड़ी है</span></span>
+              <span className="e"><Truck size={30} /></span><span className="grow"><b>Driver / Owner</b><span className="hi muted">ड्राइवर · गाड़ी है</span></span><ChevronRight size={22} className="muted" />
             </button>
             <div className="label mt16">Quick demo <span className="hi">डेमो</span></div>
             <div className="btns">
-              <button className="btn sun sm demo" onClick={() => demo('u-gurpreet')}>🧑‍🌾 Gurpreet<small>Farmer, Kheri</small></button>
-              <button className="btn sun sm demo" onClick={() => demo('u-balwinder')}>🛻 Balwinder<small>Driver, Samrala</small></button>
+              <button className="btn sun sm demo" onClick={() => demo('u-gurpreet')}>Gurpreet Singh<small>Farmer · Kheri</small></button>
+              <button className="btn sun sm demo" onClick={() => demo('u-balwinder')}>Balwinder Singh<small>Driver · Samrala</small></button>
             </div>
             <Link to="/call-demo" className="card mt8" style={{ background: 'rgba(255,255,255,.08)', borderColor: 'rgba(255,255,255,.15)', color: 'var(--paper)' }}>
-              <b>📞 No smartphone?</b>
+              <b className="row" style={{ gap: 8 }}><Smartphone size={18} /> No smartphone?</b>
               <div className="small" style={{ opacity: .8, marginTop: 4 }}>See how small farmers and older drivers use Saanjha with a normal phone call →</div>
             </Link>
           </div>
@@ -67,7 +69,7 @@ export default function Login() {
 
         {step === 'phone' && (
           <div className="mt24">
-            <button className="back" style={{ color: 'var(--paper)' }} onClick={() => setStep('role')}><b>‹</b>{role === 'farmer' ? 'Farmer' : 'Driver'}</button>
+            <button className="back" style={{ color: 'var(--paper)' }} onClick={() => setStep('role')}><ChevronLeft size={24} />{role === 'farmer' ? 'Farmer' : 'Driver'}</button>
             <div className="label">Mobile number <span className="hi">मोबाइल नंबर</span></div>
             <div className="row"><span className="big" style={{ fontSize: 22 }}>+91</span><input className="input" inputMode="numeric" autoFocus value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="98140 00001" maxLength={12} /></div>
             {err && <div className="err mt12">{err}</div>}
@@ -78,7 +80,7 @@ export default function Login() {
 
         {step === 'otp' && (
           <div className="mt24">
-            <div className="card" style={{ background: '#fffaf0', color: 'var(--ink)' }}>💬 <b>SMS (demo):</b> Your Saanjha code is <b style={{ fontSize: 20, letterSpacing: 3 }}>{sent}</b></div>
+            <div className="card" style={{ background: '#fffaf0', color: 'var(--ink)' }}><MessageSquareText size={16} className="i" /> <b>SMS (demo):</b> Your Saanjha code is <b style={{ fontSize: 20, letterSpacing: 3 }}>{sent}</b></div>
             <div className="label">Enter the 4-digit code <span className="hi">कोड डालें</span></div>
             <input className="input" inputMode="numeric" autoFocus maxLength={4} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))} style={{ letterSpacing: 12, fontSize: 28, textAlign: 'center' }} />
             {err && <div className="err mt12">{err}</div>}

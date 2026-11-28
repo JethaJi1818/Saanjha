@@ -29,10 +29,10 @@ export const POS: Record<string, [number, number]> = {
   'Khanna Mandi': [430, 150], 'Samrala Mandi': [232, 128], 'Ludhiana Mandi': [365, 290], 'Jagraon Mandi': [28, 290],
 }
 
-export const VEHICLES: Record<VehicleType, { cap: number; base: number; perKm: number; icon: string }> = {
-  'Tata Ace': { cap: 1000, base: 800, perKm: 38, icon: '🛻' },
-  'Mahindra Pickup': { cap: 1700, base: 1100, perKm: 48, icon: '🚚' },
-  'Tractor trolley': { cap: 3500, base: 1400, perKm: 55, icon: '🚜' },
+export const VEHICLES: Record<VehicleType, { cap: number; base: number; perKm: number }> = {
+  'Tata Ace': { cap: 1000, base: 800, perKm: 38 },
+  'Mahindra Pickup': { cap: 1700, base: 1100, perKm: 48 },
+  'Tractor trolley': { cap: 3500, base: 1400, perKm: 55 },
 }
 export function vehicleFor(kg: number): VehicleType {
   if (kg <= 1000) return 'Tata Ace'
@@ -41,12 +41,11 @@ export function vehicleFor(kg: number): VehicleType {
 }
 
 export const CROPS = [
-  { id: 'Wheat', hi: 'गेहूं', icon: '🌾', perishable: false },
-  { id: 'Paddy', hi: 'धान', icon: '🌾', perishable: false },
-  { id: 'Potato', hi: 'आलू', icon: '🥔', perishable: true },
-  { id: 'Vegetables', hi: 'सब्ज़ी', icon: '🥬', perishable: true },
-  { id: 'Fertiliser', hi: 'खाद', icon: '🧴', perishable: false },
-  { id: 'Other', hi: 'अन्य', icon: '📦', perishable: false },
+  { id: 'Wheat', hi: 'गेहूं', perishable: false },
+  { id: 'Paddy', hi: 'धान', perishable: false },
+  { id: 'Potato', hi: 'आलू', perishable: true },
+  { id: 'Vegetables', hi: 'सब्ज़ी', perishable: true },
+  { id: 'Fertiliser', hi: 'खाद', perishable: false },
+  { id: 'Other', hi: 'अन्य', perishable: false },
 ]
-export const cropIcon = (c: string) => CROPS.find((x) => x.id === c)?.icon ?? '📦'
 export const cropHi = (c: string) => CROPS.find((x) => x.id === c)?.hi ?? c

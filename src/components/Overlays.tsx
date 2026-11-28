@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { endCall, useUI } from '../ui'
 import { speak, stopSpeaking } from '../voice/speech'
+import { Lock, Mic, MicOff, PhoneOff, Repeat, Volume2 } from './Icons'
 
 export function Toast() {
   const ui = useUI()
@@ -38,14 +39,14 @@ export function CallScreen() {
       <div className={'av' + (phase === 'ring' ? ' ring' : '')}>{c.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}</div>
       <h2>{c.name}</h2>
       <div className="sub">{phase === 'ring' ? 'Calling…' : mm} · {c.sub}</div>
-      <div className="mask">🔒 Saanjha masked call · numbers stay private</div>
+      <div className="mask"><Lock size={13} className="i" /> Saanjha masked call · numbers stay private</div>
       {said && <div className="said">“{said}”</div>}
       <div className="ctrl">
-        <button className={mute ? 'on' : ''} onClick={() => setMute(!mute)}><span>{mute ? '🔇' : '🎙️'}</span>{mute ? 'Unmute' : 'Mute'}</button>
-        <button className={spk ? 'on' : ''} onClick={() => setSpk(!spk)}><span>🔊</span>Speaker</button>
-        <button onClick={() => { const l = c.lines?.[0]; if (l) speak(l, c.lang ?? 'hi') }}><span>🔁</span>Repeat</button>
+        <button className={mute ? 'on' : ''} onClick={() => setMute(!mute)}><span>{mute ? <MicOff size={24} /> : <Mic size={24} />}</span>{mute ? 'Unmute' : 'Mute'}</button>
+        <button className={spk ? 'on' : ''} onClick={() => setSpk(!spk)}><span><Volume2 size={24} /></span>Speaker</button>
+        <button onClick={() => { const l = c.lines?.[0]; if (l) speak(l, c.lang ?? 'hi') }}><span><Repeat size={24} /></span>Repeat</button>
         <span />
-        <button className="end" onClick={() => { stopSpeaking(); endCall() }}><span>📞</span>End</button>
+        <button className="end" onClick={() => { stopSpeaking(); endCall() }}><span><PhoneOff size={26} /></span>End</button>
         <span />
       </div>
     </div>

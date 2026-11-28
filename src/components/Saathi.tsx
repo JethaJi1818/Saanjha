@@ -5,6 +5,7 @@ import { me, setSetting, useStore } from '../data/store'
 import { driverAgent, farmerAgent, type Agent, type Reply } from '../voice/agents'
 import { canListen, listen, speak, stopSpeaking, type Listener } from '../voice/speech'
 import { MicIcon } from './Shell'
+import { Check, Keyboard, Play, Send, X } from './Icons'
 
 type Msg = { who: 'ai' | 'me' | 'sys'; text: string }
 
@@ -39,7 +40,7 @@ function SaathiBox() {
     const u = me()!
     agent.current = u.role === 'farmer' ? farmerAgent(lang) : driverAgent(lang)
     demo.current = playDemo ? [...agent.current.demo[lang]] : null
-    setLog(playDemo ? [{ who: 'sys', text: lang === 'hi' ? '▶ डेमो बातचीत' : '▶ Demo conversation' }] : [])
+    setLog(playDemo ? [{ who: 'sys', text: lang === 'hi' ? 'डेमो बातचीत' : 'Demo conversation' }] : [])
     respond(agent.current.start())
   }
   function respond(r: Reply) {
@@ -88,16 +89,16 @@ function SaathiBox() {
     <div className="sa" onClick={(e) => e.target === e.currentTarget && closeSaathi()}>
       <div className="box">
         <div className="hd">
-          <div className="av">🙏</div>
+          <div className="av"><MicIcon size={20} /></div>
           <div><b>Saanjha Saathi</b><div className="tiny muted">{lang === 'hi' ? 'बोलकर सब काम करें' : 'Do everything by voice'}</div></div>
           <div className="lang">
             <button className={lang === 'hi' ? 'on' : ''} onClick={() => setSetting('voiceLang', 'hi')}>हिंदी</button>
             <button className={lang === 'en' ? 'on' : ''} onClick={() => setSetting('voiceLang', 'en')}>EN</button>
           </div>
-          <button className="iconbtn" style={{ background: '#f3ecdc' }} onClick={closeSaathi} aria-label="Close">✕</button>
+          <button className="iconbtn" style={{ background: '#f3ecdc' }} onClick={closeSaathi} aria-label="Close"><X size={20} /></button>
         </div>
         {slots && me()?.role === 'farmer' && (
-          <div className="slots">{slots.map((x) => <div key={x.label} className={'slot' + (x.value ? ' ok' : '')}>{x.value ? '✓ ' : ''}{x.label}<b>{x.value ?? '—'}</b></div>)}</div>
+          <div className="slots">{slots.map((x) => <div key={x.label} className={'slot' + (x.value ? ' ok' : '')}>{x.value ? <Check size={11} strokeWidth={3} className="i" /> : null} {x.label}<b>{x.value ?? '—'}</b></div>)}</div>
         )}
         <div className="log" ref={logEl}>
           {log.map((m, i) => m.who === 'sys' ? <div key={i} className="tiny muted center">{m.text}</div> : <div key={i} className={'m ' + m.who}>{m.text}</div>)}
@@ -107,16 +108,16 @@ function SaathiBox() {
         {typing && (
           <form className="typer" onSubmit={(e) => { e.preventDefault(); if (text.trim()) { user(text.trim()); setText('') } }}>
             <input className="input" style={{ minHeight: 48, fontSize: 16 }} value={text} onChange={(e) => setText(e.target.value)} placeholder={lang === 'hi' ? 'यहाँ लिखें…' : 'Type here…'} />
-            <button className="round" type="submit" aria-label="Send">➤</button>
+            <button className="round" type="submit" aria-label="Send"><Send size={20} /></button>
           </form>
         )}
         <div className="bar">
-          <button className="side" onClick={() => setTyping((x) => !x)} title="Type instead" aria-label="Type instead">⌨️</button>
+          <button className="side" onClick={() => setTyping((x) => !x)} title="Type instead" aria-label="Type instead"><Keyboard size={20} /></button>
           <div>
             <button className={'mic ' + (state === 'listen' ? 'listen' : state === 'speak' ? 'speak' : '')} onClick={micTap} aria-label="Speak"><MicIcon size={34} /></button>
             <div className="stat">{canListen ? status : lang === 'hi' ? 'इस ब्राउज़र में माइक नहीं: नीचे बटन या लिखें' : 'Mic not supported here: tap a reply or type'}</div>
           </div>
-          <button className="side" onClick={() => begin(true)} title="Play a demo conversation" aria-label="Play demo">▶</button>
+          <button className="side" onClick={() => begin(true)} title="Play a demo conversation" aria-label="Play demo"><Play size={18} /></button>
         </div>
       </div>
     </div>

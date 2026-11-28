@@ -3,6 +3,7 @@ import { Screen } from '../../components/Shell'
 import { TopUpSheet, WithdrawSheet } from '../../components/Money'
 import { me, useStore, wallet } from '../../data/store'
 import { ago, inr } from '../../lib'
+import { CirclePlus, Landmark, ShieldCheck, CircleCheckBig, Undo2, Truck } from '../../components/Icons'
 
 export default function Wallet() {
   useStore()
@@ -10,21 +11,21 @@ export default function Wallet() {
   const w = wallet(u.id)
   const [top, setTop] = useState(false)
   const [out, setOut] = useState(false)
-  const ic: Record<string, string> = { topup: '➕', held: '🛡️', released: '✅', refund: '↩️', earning: '🛻', withdraw: '🏦' }
+  const ic: Record<string, JSX.Element> = { topup: <CirclePlus size={20} />, held: <ShieldCheck size={20} />, released: <CircleCheckBig size={20} />, refund: <Undo2 size={20} />, earning: <Truck size={20} />, withdraw: <Landmark size={20} /> }
   return (
     <Screen title="Wallet" back>
       <div className="page">
         <div className="card dark">
           <div className="small" style={{ opacity: .8 }}>Available balance · बैलेंस</div>
           <div className="big" style={{ fontSize: 42, color: 'var(--sarson)' }}>{inr(w.balance)}</div>
-          {u.role === 'farmer' && <div className="small" style={{ opacity: .85 }}>🛡️ {inr(w.held)} held safely for your loads</div>}
+          {u.role === 'farmer' && <div className="small row" style={{ opacity: .85, gap: 6 }}><ShieldCheck size={15} /> {inr(w.held)} held safely for your loads</div>}
           <div className="btns mt16">
-            {u.role === 'farmer' ? <button className="btn sun" onClick={() => setTop(true)}>➕ Add money</button> : <button className="btn sun" onClick={() => setOut(true)}>🏦 Withdraw to UPI</button>}
+            {u.role === 'farmer' ? <button className="btn sun" onClick={() => setTop(true)}><CirclePlus size={20} /> Add money</button> : <button className="btn sun" onClick={() => setOut(true)}><Landmark size={20} /> Withdraw</button>}
             {u.role === 'farmer' ? <button className="btn ghost" style={{ color: 'var(--paper)', borderColor: 'rgba(255,255,255,.3)' }} onClick={() => setOut(true)}>Withdraw</button> : <button className="btn ghost" style={{ color: 'var(--paper)', borderColor: 'rgba(255,255,255,.3)' }} onClick={() => setTop(true)}>Add money</button>}
           </div>
         </div>
         <div className="card mt12">
-          <b>🛡️ How payment security works</b>
+          <b className="row" style={{ gap: 8 }}><ShieldCheck size={18} color="var(--leaf)" /> How payment security works</b>
           <div className="tl mt8">
             <div className="st done"><span className="b">1</span><div><b>Farmer pays at booking</b><div>Price is locked; money goes into Saanjha, not to anyone yet.</div></div></div>
             <div className="st done"><span className="b">2</span><div><b>Saanjha holds it</b><div>If the trip is cancelled before pickup, it comes straight back.</div></div></div>

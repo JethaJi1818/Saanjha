@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Screen, Sheet } from '../../components/Shell'
 import { PriceSplit, RouteMap, StatusPill } from '../../components/Bits'
 import { cancelLoad, getState, loadById, messagesFor, SIM_DRIVERS, tripById, tripLoads, useStore } from '../../data/store'
-import { cropIcon } from '../../data/geo'
+import { Banknote, Check, CircleCheckBig, CropIcon, Handshake, Lock, MessageCircle, Phone, RefreshCw, Search, ShieldCheck, Star, Undo2 } from '../../components/Icons'
 import { dayLabel, inr, time } from '../../lib'
 import { startCall, toast } from '../../ui'
 
@@ -38,21 +38,21 @@ export default function LoadDetail() {
   return (
     <Screen title={`Load #${l.id.slice(2, 6).toUpperCase()}`} back="/farmer/loads">
       <div className="page">
-        <div className="between"><StatusPill status={l.status} /><span className="lock">🔒 Locked {inr(l.quoted)}</span></div>
+        <div className="between"><StatusPill status={l.status} /><span className="lock"><Lock size={12} strokeWidth={2.6} /> Locked {inr(l.quoted)}</span></div>
         <div className="route">{l.from} <span className="ar">→</span> {l.to}</div>
-        <div className="meta">{cropIcon(l.crop)} {l.crop} · {l.kg} kg · {dayLabel(l.day)}{l.byCall ? ' · booked by phone call' : ''}</div>
+        <div className="meta"><CropIcon crop={l.crop} /> {l.crop} · {l.kg} kg · {dayLabel(l.day)}{l.byCall ? ' · booked by phone call' : ''}</div>
 
         {t?.rematchedFrom && l.status !== 'delivered' && (
           <div className="card mt12" style={{ background: '#fff6e2', borderColor: '#f1d9a3' }}>
-            <b>🔄 Driver changed, nothing for you to do</b>
+            <b className="row" style={{ gap: 8 }}><RefreshCw size={18} color="var(--warn)" /> Driver changed, nothing for you to do</b>
             <div className="small mt8">{t.rematchedFrom} cancelled. Saanjha re-matched you to {t.driverName} in seconds, at the same price or less.</div>
           </div>
         )}
 
         {l.status === 'searching' && (
           <div className="card dark mt12">
-            <div className="row"><span style={{ fontSize: 28 }}>🔎</span><div><b>Finding a driver…</b><div className="small" style={{ opacity: .8 }}>Your trip is on offer to tempo owners near {l.from}.</div></div></div>
-            {n > 0 && <div className="small mt12">🤝 Sharing with {n} neighbour{n > 1 ? 's' : ''}: {tripLoads(t!).filter((x) => x.id !== l.id).map((x) => `${x.farmerName} (${x.from})`).join(', ')}</div>}
+            <div className="row"><span className="ico dark"><Search size={22} /></span><div><b>Finding a driver…</b><div className="small" style={{ opacity: .8 }}>Your trip is on offer to tempo owners near {l.from}.</div></div></div>
+            {n > 0 && <div className="small mt12"><Handshake size={15} className="i" /> Sharing with {n} neighbour{n > 1 ? 's' : ''}: {tripLoads(t!).filter((x) => x.id !== l.id).map((x) => `${x.farmerName} (${x.from})`).join(', ')}</div>}
             <div className="tiny mt12" style={{ opacity: .7 }}>Demo: log out and log in as a driver to accept it, or turn on “Auto-match drivers” in Profile.</div>
           </div>
         )}
@@ -66,8 +66,8 @@ export default function LoadDetail() {
               <div className="grow"><b>{t.driverName}</b><div className="small muted">{t.vehicleType} · {t.vehicleNo}{driverPhone ? ` · ${'•••• ' + driverPhone.slice(-4)}` : ''}</div></div>
             </div>
             <div className="btns mt12">
-              <button className="btn sm" onClick={call}>📞 Call</button>
-              <button className="btn sm light" onClick={() => nav(`/chat/${t.id}`)}>💬 Chat {unread > 0 ? `(${unread})` : ''}</button>
+              <button className="btn sm" onClick={call}><Phone size={18} /> Call</button>
+              <button className="btn sm light" onClick={() => nav(`/chat/${t.id}`)}><MessageCircle size={18} /> Chat {unread > 0 ? `(${unread})` : ''}</button>
             </div>
           </div>
         )}
@@ -86,7 +86,7 @@ export default function LoadDetail() {
             <div className="tl">
               {steps.map((st, i) => (
                 <div key={st.k} className={'st ' + (i < idx || l.status === 'delivered' ? 'done' : i === idx ? 'now' : '')}>
-                  <span className="b">{i < idx || l.status === 'delivered' ? '✓' : ''}</span>
+                  <span className="b">{i < idx || l.status === 'delivered' ? <Check size={14} strokeWidth={3} /> : ''}</span>
                   <div><b>{st.t}</b><div>{st.d}{st.when && (i <= idx) ? ` · ${time(st.when)}` : ''}</div></div>
                 </div>
               ))}
@@ -109,7 +109,7 @@ export default function LoadDetail() {
         <div className="sec">Payment</div>
         <div className="card">
           <div className="row">
-            <span style={{ fontSize: 28 }}>{l.payment === 'released' ? '✅' : l.payment === 'refunded' ? '↩️' : l.payment === 'none' ? '💵' : '🛡️'}</span>
+            <span className={'ico ' + (l.payment === 'released' ? 'good' : '')}>{l.payment === 'released' ? <CircleCheckBig size={22} /> : l.payment === 'refunded' ? <Undo2 size={22} /> : l.payment === 'none' ? <Banknote size={22} /> : <ShieldCheck size={22} />}</span>
             <div><b>{l.payment === 'held' ? `${inr(l.quoted)} held safely by Saanjha` : l.payment === 'released' ? `${inr(l.quoted)} paid to ${t?.driverName}` : l.payment === 'refunded' ? `${inr(l.quoted)} refunded to wallet` : 'Pay cash or UPI on delivery'}</b>
               <div className="small muted">{l.payment === 'held' ? 'Released to the driver only after delivery.' : l.payment === 'released' ? 'Released after your delivery code was confirmed.' : ''}</div></div>
           </div>
@@ -119,8 +119,8 @@ export default function LoadDetail() {
         {l.status === 'delivered' && (
           <div className="card mt12 center">
             <b>How was {t?.driverName}?</b>
-            <div className="row mt8" style={{ justifyContent: 'center', fontSize: 34 }}>
-              {[1, 2, 3, 4, 5].map((x) => <button key={x} onClick={() => { setRated(x); toast('Thanks for rating!') }} aria-label={`${x} stars`}>{x <= rated ? '★' : '☆'}</button>)}
+            <div className="row mt8" style={{ justifyContent: 'center', gap: 6 }}>
+              {[1, 2, 3, 4, 5].map((x) => <button key={x} onClick={() => { setRated(x); toast('Thanks for rating!') }} aria-label={`${x} stars`}><Star size={34} color="var(--sarson)" fill={x <= rated ? 'var(--sarson)' : 'none'} /></button>)}
             </div>
           </div>
         )}

@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Shell'
 import { TopUpSheet } from '../../components/Money'
-import { CROPS, cropIcon, km } from '../../data/geo'
+import { CROPS, km } from '../../data/geo'
+import { CropIcon, Lock, ShieldCheck, Wallet, Info } from '../../components/Icons'
 import { quotes } from '../../data/pricing'
 import { me, postLoad, useStore, waitingLoads, wallet } from '../../data/store'
 import { dayLabel, inr } from '../../lib'
@@ -27,7 +28,7 @@ export default function Quote() {
   function book() {
     try {
       const l = postLoad({ ...d!, day: q.day, share: q.share, price: q.price })
-      toast('Booked! Price locked 🔒')
+      toast('Booked. Price locked.')
       nav(`/farmer/load/${l.id}`, { replace: true })
     } catch (e: any) { setErr(e.message) }
   }
@@ -35,7 +36,7 @@ export default function Quote() {
     <Screen title="Choose your price" back>
       <div className="page">
         <div className="card">
-          <div className="meta">{cropIcon(d.crop)} {d.crop} · {d.kg} kg</div>
+          <div className="meta"><CropIcon crop={d.crop} /> {d.crop} · {d.kg} kg</div>
           <div className="route">{d.from} <span className="ar">→</span> {d.to}</div>
           <div className="meta">{km(d.from, d.to)} km</div>
         </div>
@@ -56,14 +57,14 @@ export default function Quote() {
           ))}
         </div>
         {qs.length === 1 && <div className="hint mt12">No neighbours are sending to {d.to} in the next few days. Try another mandi or go alone.</div>}
-        {perishable && <div className="hint mt12">🥬 {d.crop} can spoil, so we only show options up to tomorrow.</div>}
+        {perishable && <div className="hint mt12"><Info size={15} className="i" /> {d.crop} can spoil, so we only show options up to tomorrow.</div>}
 
         <div className="card mt16">
-          <div className="kv"><span>🔒 Guaranteed price</span><b>{inr(q.price)}</b></div>
+          <div className="kv"><span className="row" style={{ gap: 8 }}><Lock size={16} /> Guaranteed price</span><b>{inr(q.price)}</b></div>
           <div className="small muted">Locked now. It can only go down, never up, even if the driver changes.</div>
-          <div className="kv mt8"><span>🛡️ Payment security</span><b>Held by Saanjha</b></div>
+          <div className="kv mt8"><span className="row" style={{ gap: 8 }}><ShieldCheck size={16} /> Payment security</span><b>Held by Saanjha</b></div>
           <div className="small muted">Your money is paid to the driver only after you share your delivery code.</div>
-          <div className="kv mt8"><span>👛 Wallet balance</span><b>{inr(w.balance)}</b></div>
+          <div className="kv mt8"><span className="row" style={{ gap: 8 }}><Wallet size={16} /> Wallet balance</span><b>{inr(w.balance)}</b></div>
         </div>
         {err && <div className="err mt12">{err}</div>}
         {short > 0 ? (

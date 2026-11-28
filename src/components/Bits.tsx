@@ -1,5 +1,6 @@
 import type { Load, Trip } from '../data/types'
-import { POS, km, cropIcon } from '../data/geo'
+import { POS, km } from '../data/geo'
+import { CropIcon } from './Icons'
 import { tripLoads, tripProgress } from '../data/store'
 import { split } from '../data/pricing'
 import { inr } from '../lib'
@@ -8,11 +9,11 @@ const COLORS = ['#1d5a44', '#f2b705', '#c2255c', '#7a1238', '#2f8a64', '#24598e'
 
 export function StatusPill({ status }: { status: string }) {
   const m: Record<string, [string, string]> = {
-    searching: ['wait', '● Finding driver'], matched: ['info', '● Driver assigned'], picked: ['ok', '● Picked up'], in_transit: ['ok', '● On the way'],
-    delivered: ['dim', '✓ Delivered'], cancelled: ['bad', '✕ Cancelled'], open: ['wait', '● Open'], accepted: ['info', '● Accepted'], picking: ['ok', '● Collecting'],
+    searching: ['wait', 'Finding driver'], matched: ['info', 'Driver assigned'], picked: ['ok', 'Picked up'], in_transit: ['ok', 'On the way'],
+    delivered: ['dim', 'Delivered'], cancelled: ['bad', 'Cancelled'], open: ['wait', 'Open'], accepted: ['info', 'Accepted'], picking: ['ok', 'Collecting'],
   }
   const [c, t] = m[status] ?? ['dim', status]
-  return <span className={'pill ' + c}>{t}</span>
+  return <span className={'pill dotted ' + c}>{t}</span>
 }
 
 export function RouteMap({ trip, highlight }: { trip: Trip; highlight?: string }) {
@@ -60,12 +61,17 @@ export function RouteMap({ trip, highlight }: { trip: Trip; highlight?: string }
         <rect x={POS[trip.to][0] - 11 * k} y={POS[trip.to][1] - 11 * k} width={22 * k} height={22 * k} rx={4 * k} fill="#0f3b2e" />
         <text x={POS[trip.to][0]} y={POS[trip.to][1] + 30 * k} textAnchor="middle" fontSize={15 * k} fontWeight="800" fill="#0f3b2e" stroke="#efe6d2" strokeWidth={4 * k} paintOrder="stroke">{trip.to}</text>
       </g>
-      {ret && <text x={POS[ret.to][0]} y={POS[ret.to][1] + 24 * k} textAnchor="middle" fontSize={13 * k} fontWeight="700" fill="#24598e">↩ {ret.to}</text>}
+      {ret && <text x={POS[ret.to][0]} y={POS[ret.to][1] + 24 * k} textAnchor="middle" fontSize={13 * k} fontWeight="700" fill="#24598e">Return · {ret.to}</text>}
       {showTempo && (
         <g transform={`translate(${pos[0]},${pos[1]}) scale(${k})`}>
           <circle r="18" fill="#c2255c" opacity=".18"><animate attributeName="r" values="14;24;14" dur="1.8s" repeatCount="indefinite" /></circle>
-          <circle r="14" fill="#c2255c" stroke="#fff" strokeWidth="3" />
-          <text y="5" textAnchor="middle" fontSize="14">🛻</text>
+          <circle r="15" fill="#c2255c" stroke="#fff" strokeWidth="3" />
+          <g transform="translate(-8.5,-6)" fill="#fff">
+            <rect x="0" y="1" width="10.5" height="8" rx="1.2" />
+            <path d="M11.5 3.5h2.6l2.4 2.8V9h-5z" />
+            <circle cx="3.2" cy="10.6" r="1.8" stroke="#c2255c" strokeWidth="1" />
+            <circle cx="13.3" cy="10.6" r="1.8" stroke="#c2255c" strokeWidth="1" />
+          </g>
         </g>
       )}
     </svg>
@@ -95,5 +101,5 @@ export function PriceSplit({ trip, youId }: { trip: Trip; youId?: string }) {
 }
 
 export function LoadLine({ l }: { l: Load }) {
-  return <span>{cropIcon(l.crop)} {l.crop} · {l.kg} kg</span>
+  return <span><CropIcon crop={l.crop} /> {l.crop} · {l.kg} kg</span>
 }

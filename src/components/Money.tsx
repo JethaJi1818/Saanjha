@@ -22,7 +22,7 @@ export function TopUpSheet({ open, onClose, suggest }: { open: boolean; onClose:
       <div className="label">Pay with UPI</div>
       <div className="chips">{['PhonePe', 'Google Pay', 'Paytm', 'BHIM'].map((a) => <button key={a} className={'chip' + (app === a ? ' sel' : '')} onClick={() => setApp(a)}>{a}</button>)}</div>
       <p className="tiny muted mt12">Prototype: no real money moves. In the live app this opens your UPI app (Razorpay).</p>
-      <button className="btn sun mt16" disabled={busy || amt < 10} onClick={pay}>{done ? '✓ Added' : busy ? `Waiting for ${app}…` : `Pay ${inr(amt)} with ${app}`}</button>
+      <button className="btn sun mt16" disabled={busy || amt < 10} onClick={pay}>{done ? 'Added' : busy ? `Waiting for ${app}…` : `Pay ${inr(amt)} with ${app}`}</button>
     </Sheet>
   )
 }

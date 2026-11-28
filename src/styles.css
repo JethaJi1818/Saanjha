@@ -6,7 +6,7 @@ body{font-family:var(--body);color:var(--ink);font-size:16px;line-height:1.4;min
 button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
 input,select,textarea{font:inherit;color:inherit}
 a{color:inherit;text-decoration:none}
-.app{max-width:480px;margin:0 auto;min-height:100dvh;background:var(--paper);position:relative;padding-bottom:160px;box-shadow:0 0 0 1px rgba(0,0,0,.04),0 20px 60px rgba(15,59,46,.12)}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;background:var(--paper);position:relative;padding-bottom:112px;box-shadow:0 0 0 1px rgba(0,0,0,.04),0 20px 60px rgba(15,59,46,.12)}
 .app.nonav{padding-bottom:24px}
 .page{padding:18px 16px}
 h1,h2,h3{font-family:var(--head);letter-spacing:-.4px;line-height:1.1}
@@ -275,3 +275,50 @@ h3{font-size:17px;font-weight:700}
 @media (min-width:600px){body{padding:0}.app{min-height:100dvh}}
 
 .btn.sm.demo{flex-direction:column;gap:0;line-height:1.15;min-height:60px}
+
+/* ===== icon system & polish ===== */
+.lucide{flex-shrink:0}
+.i{display:inline-block;vertical-align:-3px}
+.card{box-shadow:0 1px 2px rgba(26,22,18,.04)}
+.pill.dotted::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+.pill.dotted.dim::before{display:none}
+.pill svg{margin-left:-2px}
+.walletchip{gap:7px}
+.iconbtn{color:var(--paper)}
+.back svg{margin-left:-6px}
+.ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#efe6d2;color:var(--field);flex-shrink:0}
+.ico.dark{background:rgba(255,255,255,.12);color:var(--sarson)}
+.ico.good{background:#dcefe4;color:#226b49}
+.tile .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#efe6d2;color:var(--field);font-size:0}
+.li .ic{color:var(--field2)}
+.li .ic.good{background:#e3f2e9;border-color:#cfe6d8;color:#226b49}
+.li .ic.warn{background:#fdf1d6;border-color:#f3dfae;color:var(--warn)}
+.li .ic.info{background:#eef2f7;border-color:#dde5ef;color:#3b6694}
+.empty .e{width:64px;height:64px;border-radius:50%;background:#efe6d2;color:var(--field);display:grid;place-items:center;margin:0 auto 12px;font-size:0}
+.card .e.good,.e.good{width:64px;height:64px;border-radius:50%;background:#dcefe4;color:#226b49;display:grid;place-items:center;margin:0 auto 10px}
+.nav a .ic{width:52px;height:30px;border-radius:15px;display:grid;place-items:center;transition:background .15s}
+.nav a.on .ic{background:#e7efe9;transform:none}
+.nav a{gap:3px}
+.rolecard .e{color:var(--field)}
+.rolecard .muted{color:var(--muted)}
+.chip .e{display:grid;place-items:center;color:var(--field2)}
+.chip.sel .e{color:var(--sarson)}
+.chip svg{flex-shrink:0}
+.lock svg{margin-right:-1px}
+.call .ctrl button span{color:#fff}
+.call .ctrl button.on span{color:var(--field)}
+.sa .av{color:#fff}
+.sa .slot svg{vertical-align:-1px}
+.stop .i{vertical-align:-2px;color:var(--field2)}
+.meta .i{color:var(--field2)}
+.dark .meta .i,.card.dark .i{color:var(--sarson)}
+.retbox b .i{color:#24598e}
+.tl .b svg{color:#fff}
+.tl .st.now .b svg{color:var(--ink)}
+.btn svg{flex-shrink:0}
+.miccta b.hi{font-family:"Noto Sans Devanagari",var(--head)}
+
+.navmic{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:800;color:var(--field);margin-top:-26px}
+.navmic .m{width:62px;height:62px;border-radius:50%;background:var(--sarson);display:grid;place-items:center;border:4px solid var(--white);box-shadow:0 8px 20px rgba(15,59,46,.28);animation:ring2 2.6s infinite}
+.navmic .hi{font-size:11px;white-space:nowrap}
+.btns .btn{padding:12px 10px;gap:8px}

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Screen } from '../../components/Shell'
 import { openSaathi, startCall } from '../../ui'
+import { Headphones, Mic, Smartphone, ChevronRight } from '../../components/Icons'
 
 const FAQ = [
   ['How is my price set?', 'A shared tempo costs the same as one going alone. That fare is split among everyone on the trip by weight × distance, so you pay only for your part. Everyone on the trip sees the same breakdown.'],
@@ -16,8 +17,8 @@ export default function Help() {
     <Screen title="Help" back>
       <div className="page">
         <div className="btns">
-          <button className="btn sun" onClick={openSaathi}>🎤 Ask Saathi</button>
-          <button className="btn" onClick={() => startCall({ name: 'Saanjha Helpline', sub: 'Support · Hindi / Punjabi', lines: ['सत श्री अकाल, सांझा हेल्पलाइन से हरप्रीत बोल रही हूँ। बताइए, मैं आपकी क्या मदद करूँ?'] })}>☎️ Talk to a person</button>
+          <button className="btn sun" onClick={openSaathi}><Mic size={20} /> Ask Saathi</button>
+          <button className="btn" onClick={() => startCall({ name: 'Saanjha Helpline', sub: 'Support · Hindi / Punjabi', lines: ['सत श्री अकाल, सांझा हेल्पलाइन से हरप्रीत बोल रही हूँ। बताइए, मैं आपकी क्या मदद करूँ?'] })}><Headphones size={20} /> Talk to a person</button>
         </div>
         <div className="sec">Questions</div>
         {FAQ.map(([q, a]) => (
@@ -26,7 +27,7 @@ export default function Help() {
             <p className="small mt8">{a}</p>
           </details>
         ))}
-        <Link to="/call-demo" className="card mt16" style={{ display: 'block' }}><b>📞 Try the phone-call version</b><div className="small muted mt8">See how it works on a basic keypad phone.</div></Link>
+        <Link to="/call-demo" className="card mt16 row"><span className="ico"><Smartphone size={20} /></span><span className="grow"><b>Try the phone-call version</b><div className="small muted">See how it works on a basic keypad phone.</div></span><ChevronRight size={20} className="muted" /></Link>
       </div>
     </Screen>
   )

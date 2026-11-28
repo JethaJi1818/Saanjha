@@ -4,6 +4,7 @@ import { Screen, MicIcon } from '../../components/Shell'
 import { CROPS, MANDIS, VILLAGES, HINDI } from '../../data/geo'
 import { me } from '../../data/store'
 import { openSaathi } from '../../ui'
+import { CropIcon, Store } from '../../components/Icons'
 
 export interface Draft { crop: string; kg: number; from: string; to: string }
 
@@ -29,7 +30,7 @@ export default function PostLoad() {
         <div className="label">What are you sending? <span className="hi">क्या भेजना है?</span></div>
         <div className="chips">
           {CROPS.map((c) => (
-            <button key={c.id} className={'chip' + (crop === c.id ? ' sel' : '')} onClick={() => setCrop(c.id)}><span className="e">{c.icon}</span>{c.id} <span className="hi small">{c.hi}</span></button>
+            <button key={c.id} className={'chip' + (crop === c.id ? ' sel' : '')} onClick={() => setCrop(c.id)}><span className="e"><CropIcon crop={c.id} size={20} /></span>{c.id} <span className="hi small">{c.hi}</span></button>
           ))}
         </div>
 
@@ -51,7 +52,7 @@ export default function PostLoad() {
         </select>
         <div className="label">Deliver to <span className="hi">कहाँ तक</span></div>
         <div className="chips">
-          {MANDIS.map((m) => <button key={m} className={'chip' + (to === m ? ' sel' : '')} onClick={() => setTo(m)}>🏪 {m.replace(' Mandi', '')}</button>)}
+          {MANDIS.map((m) => <button key={m} className={'chip' + (to === m ? ' sel' : '')} onClick={() => setTo(m)}><Store size={18} /> {m.replace(' Mandi', '')}</button>)}
         </div>
         {err && <div className="err mt12">{err}</div>}
         <button className="btn mt24" disabled={!!err} onClick={() => nav('/farmer/quote', { state: { crop, kg, from, to } satisfies Draft })}>See prices <span className="hi">भाड़ा देखें</span> →</button>

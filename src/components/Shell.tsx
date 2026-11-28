@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import { useStore, me, wallet } from '../data/store'
 import { inr } from '../lib'
 import { openSaathi } from '../ui'
+import { Bell, ClipboardList, House, MapIcon, Package, CirclePlus, TrendingUp, User, Wallet } from './Icons'
+import { ChevronLeft } from 'lucide-react'
 
 export function Mark({ size = 26 }: { size?: number }) {
   return (
@@ -31,13 +33,13 @@ export function Top({ title, back }: { title?: string; back?: boolean | string }
   return (
     <header className="top">
       {back ? (
-        <button className="back" onClick={() => (typeof back === 'string' ? nav(back) : nav(-1))} aria-label="Back"><b>‹</b>{title}</button>
+        <button className="back" onClick={() => (typeof back === 'string' ? nav(back) : nav(-1))} aria-label="Back"><ChevronLeft size={24} strokeWidth={2.4} />{title}</button>
       ) : (
         <div className="brand"><Mark />saanjha<i>.</i></div>
       )}
       <div className="sp" />
-      <NavLink to="/wallet" className="walletchip" aria-label="Wallet">👛 {inr(w.balance)}</NavLink>
-      <NavLink to="/notices" className="iconbtn" aria-label="Notifications">🔔{unread > 0 && <span className="dot">{unread}</span>}</NavLink>
+      <NavLink to="/wallet" className="walletchip" aria-label="Wallet"><Wallet size={17} strokeWidth={2.4} />{inr(w.balance)}</NavLink>
+      <NavLink to="/notices" className="iconbtn" aria-label="Notifications"><Bell size={21} />{unread > 0 && <span className="dot">{unread}</span>}</NavLink>
     </header>
   )
 }
@@ -45,18 +47,21 @@ export function Top({ title, back }: { title?: string; back?: boolean | string }
 export function Nav() {
   const u = me()
   if (!u) return null
-  const items = u.role === 'farmer'
-    ? [['/farmer', '🏠', 'Home'], ['/farmer/post', '➕', 'Send'], ['/farmer/loads', '📦', 'My loads'], ['/wallet', '👛', 'Wallet'], ['/profile', '👤', 'Me']]
-    : [['/driver', '📋', 'Trips'], ['/driver/active', '🗺️', 'Current'], ['/driver/earnings', '📈', 'Earnings'], ['/wallet', '👛', 'Wallet'], ['/profile', '👤', 'Me']]
+  const items: [string, typeof House, string][] = u.role === 'farmer'
+    ? [['/farmer', House, 'Home'], ['/farmer/post', CirclePlus, 'Send'], ['', House, ''], ['/farmer/loads', Package, 'My loads'], ['/profile', User, 'Profile']]
+    : [['/driver', ClipboardList, 'Trips'], ['/driver/active', MapIcon, 'Current'], ['', House, ''], ['/driver/earnings', TrendingUp, 'Earnings'], ['/profile', User, 'Profile']]
   return (
     <nav className="nav">
-      {items.map(([to, ic, l]) => (
-        <NavLink key={to} to={to} end className={({ isActive }) => (isActive ? 'on' : '')}><span className="ic">{ic}</span>{l}</NavLink>
+      {items.map(([to, Ic, l]) => to === '' ? (
+        <button key="mic" className="navmic" onClick={openSaathi} aria-label="Talk to Saathi"><span className="m"><MicIcon size={28} color="#1a1612" /></span><span className="hi">बोलें · Speak</span></button>
+      ) : (
+        <NavLink key={to} to={to} end className={({ isActive }) => (isActive ? 'on' : '')}><span className="ic"><Ic size={22} /></span>{l}</NavLink>
       ))}
     </nav>
   )
 }
 
+// voice lives in the centre of the bottom bar; kept for screens without a nav bar
 export function Fab() {
   return <button className="fab" onClick={openSaathi} aria-label="Talk to Saathi"><MicIcon size={30} color="#1a1612" /></button>
 }
@@ -67,7 +72,7 @@ export function Screen({ children, title, back, nav = true, fab = true }: { chil
       <Top title={title} back={back} />
       {children}
       {nav && <Nav />}
-      {fab && <Fab />}
+      {!nav && fab && <Fab />}
     </div>
   )
 }

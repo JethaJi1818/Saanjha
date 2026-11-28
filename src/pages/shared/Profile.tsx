@@ -5,6 +5,7 @@ import { logout, me, resetDemo, setSetting, updateMe, useStore } from '../../dat
 import { VILLAGES } from '../../data/geo'
 import type { VehicleType } from '../../data/types'
 import { toast } from '../../ui'
+import { Bell, ChevronRight, CircleHelp, LogOut, Pencil, RotateCcw, Wallet } from '../../components/Icons'
 
 export default function Profile() {
   const s = useStore()
@@ -26,27 +27,27 @@ export default function Profile() {
       <div className="page">
         <div className="card row">
           <div className="round sun" style={{ width: 64, height: 64, fontFamily: 'var(--head)', fontWeight: 800, fontSize: 24 }}>{u.name.split(' ').map((w) => w[0]).join('').slice(0, 2)}</div>
-          <div className="grow"><h2>{u.name}</h2><div className="small muted">{u.role === 'farmer' ? '🧑‍🌾 Farmer' : '🛻 Driver'} · {u.village} · +91 {u.phone.slice(0, 5)} {u.phone.slice(5)}</div>
+          <div className="grow"><h2>{u.name}</h2><div className="small muted">{u.role === 'farmer' ? 'Farmer' : 'Driver'} · {u.village} · +91 {u.phone.slice(0, 5)} {u.phone.slice(5)}</div>
             {u.vehicle && <div className="small muted">{u.vehicle.type} · {u.vehicle.number}</div>}</div>
         </div>
-        <button className="btn light mt12" onClick={() => setEdit(true)}>✏️ Edit details</button>
+        <button className="btn light mt12" onClick={() => setEdit(true)}><Pencil size={18} /> Edit details</button>
 
         <div className="sec">Saathi voice language</div>
         <div className="seg"><button className={s.settings.voiceLang === 'hi' ? 'on' : ''} onClick={() => setSetting('voiceLang', 'hi')}>हिंदी</button><button className={s.settings.voiceLang === 'en' ? 'on' : ''} onClick={() => setSetting('voiceLang', 'en')}>English</button></div>
         <p className="tiny muted mt8">Punjabi voice is coming next.</p>
 
         <div className="sec">Help</div>
-        <Link to="/help" className="li"><span className="ic">❓</span><span className="grow"><b>Help & how it works</b></span>›</Link>
-        <Link to="/notices" className="li"><span className="ic">🔔</span><span className="grow"><b>Notifications</b></span>›</Link>
-        <Link to="/wallet" className="li"><span className="ic">👛</span><span className="grow"><b>Wallet & payments</b></span>›</Link>
+        <Link to="/help" className="li"><span className="ic"><CircleHelp size={20} /></span><span className="grow"><b>Help & how it works</b></span><ChevronRight size={20} className="muted" /></Link>
+        <Link to="/notices" className="li"><span className="ic"><Bell size={20} /></span><span className="grow"><b>Notifications</b></span><ChevronRight size={20} className="muted" /></Link>
+        <Link to="/wallet" className="li"><span className="ic"><Wallet size={20} /></span><span className="grow"><b>Wallet & payments</b></span><ChevronRight size={20} className="muted" /></Link>
 
         <div className="sec">Demo controls</div>
         <button className="toggle" onClick={() => { setSetting('autoMatch', !s.settings.autoMatch); toast(!s.settings.autoMatch ? 'Auto-match on: drivers accept new loads after ~12 s' : 'Auto-match off') }}>
           <span className="grow"><b>Auto-match drivers</b><div className="small muted">A simulated driver accepts your new loads after ~12 seconds and completes the trip, so you can see tracking and payment on one phone.</div></span>
           <span className={'sw' + (s.settings.autoMatch ? ' on' : '')} />
         </button>
-        <button className="btn light mt12" onClick={() => setReset(true)}>↺ Reset demo data</button>
-        <button className="btn mt12" onClick={() => { logout(); nav('/login') }}>Log out / switch role</button>
+        <button className="btn light mt12" onClick={() => setReset(true)}><RotateCcw size={18} /> Reset demo data</button>
+        <button className="btn mt12" onClick={() => { logout(); nav('/login') }}><LogOut size={18} /> Log out / switch role</button>
         <p className="tiny muted center mt16">Saanjha prototype · data is stored on this device only</p>
       </div>
       <Sheet open={edit} onClose={() => setEdit(false)}>

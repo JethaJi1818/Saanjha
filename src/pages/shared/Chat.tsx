@@ -4,6 +4,7 @@ import { Screen } from '../../components/Shell'
 import { me, messagesFor, sendMessage, tripById, tripLoads, useStore } from '../../data/store'
 import { time } from '../../lib'
 import { startCall, toast } from '../../ui'
+import { Lock, Mic, Phone, Send, Square } from '../../components/Icons'
 
 const QUICK = ['मैं रास्ते में हूँ', 'माल तैयार है', '10 मिनट में पहुँच रहा हूँ', 'Please call me']
 
@@ -57,16 +58,16 @@ export default function Chat() {
   return (
     <Screen title="Chat" back nav={false} fab={false}>
       <div className="card" style={{ borderRadius: 0, borderLeft: 0, borderRight: 0, display: 'flex', alignItems: 'center', gap: 10 }}>
-        <div className="grow"><b>{other}</b><div className="tiny muted">🔒 Numbers stay private · voice notes & text</div></div>
-        <button className="round" onClick={() => startCall({ name: u.role === 'farmer' ? t.driverName ?? 'Driver' : 'Farmer', sub: 'Saanjha call', lines: [u.role === 'farmer' ? 'हाँ जी, बोलिए, मैं रास्ते में हूँ।' : 'हाँ जी, माल तैयार है।'] })} aria-label="Call">📞</button>
+        <div className="grow"><b>{other}</b><div className="tiny muted"><Lock size={12} className="i" /> Numbers stay private · voice notes & text</div></div>
+        <button className="round" onClick={() => startCall({ name: u.role === 'farmer' ? t.driverName ?? 'Driver' : 'Farmer', sub: 'Saanjha call', lines: [u.role === 'farmer' ? 'हाँ जी, बोलिए, मैं रास्ते में हूँ।' : 'हाँ जी, माल तैयार है।'] })} aria-label="Call"><Phone size={20} /></button>
       </div>
       <div className="chat">
         {msgs.length === 0 && <div className="empty small">Say hello, or hold the mic to send a voice note.<br /><span className="hi">बोलकर वॉइस नोट भेजें</span></div>}
         {msgs.map((m) => (
           <div key={m.id} className={'bub ' + (m.fromId === u.id ? 'mine' : 'them')}>
             {m.fromId !== u.id && <div className="tiny" style={{ fontWeight: 800 }}>{m.fromName}</div>}
-            {m.kind === 'text' ? m.text : m.audio ? <audio controls src={m.audio} /> : <span>🎤 Voice note ({m.seconds}s)</span>}
-            <div className="t">{time(m.at)}{m.kind === 'voice' ? ` · 🎤 ${m.seconds}s` : ''}</div>
+            {m.kind === 'text' ? m.text : m.audio ? <audio controls src={m.audio} /> : <span><Mic size={14} className="i" /> Voice note ({m.seconds}s)</span>}
+            <div className="t">{time(m.at)}{m.kind === 'voice' ? ` · voice ${m.seconds}s` : ''}</div>
           </div>
         ))}
         <div ref={end} />
@@ -76,8 +77,8 @@ export default function Chat() {
         <div className="row">
           {rec ? <div className="grow input" style={{ display: 'flex', alignItems: 'center', color: 'var(--bad)', fontWeight: 800 }}>● Recording {secs}s… tap ■ to send</div>
             : <input className="input grow" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="Message…" />}
-          {text && !rec ? <button className="round" onClick={() => send()} aria-label="Send">➤</button>
-            : <button className={'round ' + (rec ? 'rec' : 'sun')} onClick={() => (rec ? stopRec() : startRec())} aria-label={rec ? 'Stop and send' : 'Record voice note'}>{rec ? '■' : '🎤'}</button>}
+          {text && !rec ? <button className="round" onClick={() => send()} aria-label="Send"><Send size={20} /></button>
+            : <button className={'round ' + (rec ? 'rec' : 'sun')} onClick={() => (rec ? stopRec() : startRec())} aria-label={rec ? 'Stop and send' : 'Record voice note'}>{rec ? <Square size={18} fill="currentColor" /> : <Mic size={22} />}</button>}
         </div>
       </div>
     </Screen>

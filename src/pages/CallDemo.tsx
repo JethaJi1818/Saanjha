@@ -7,6 +7,8 @@ import { quotes, type Quote } from '../data/pricing'
 import type { VehicleType } from '../data/types'
 import { inr } from '../lib'
 import { speak, stopSpeaking } from '../voice/speech'
+import { Phone, PhoneOff } from '../components/Icons'
+import { ChevronLeft } from 'lucide-react'
 
 type Lang = 'hi' | 'en'
 type Step = { say: { hi: string; en: string }; keys: string[]; on: (k: string) => void }
@@ -32,20 +34,20 @@ export default function CallDemo() {
   const T = (hi: string, en: string) => ({ hi, en })
   function go(s: Step | null, extra?: { hi: string; en: string }) {
     const text = (extra ? extra[lang] + ' ' : '') + (s ? s.say[lang] : '')
-    if (text.trim()) { setLog((l) => [...l, '🤖 ' + text]); speak(text, lang) }
+    if (text.trim()) { setLog((l) => [...l, 'SAATHI: ' + text]); speak(text, lang) }
     setStep(s)
     if (!s) setTimeout(() => setLive(false), 600)
   }
   function press(k: string) {
     if (!live) { if (k === 'call') start(); return }
-    if (k === 'end') { stopSpeaking(); setLive(false); setStep(null); setLog((l) => [...l, '📴 Call ended']); return }
+    if (k === 'end') { stopSpeaking(); setLive(false); setStep(null); setLog((l) => [...l, '— Call ended —']); return }
     if (!step || !step.keys.includes(k)) return
-    setLog((l) => [...l, '☎️ pressed ' + k])
+    setLog((l) => [...l, '> You pressed ' + k])
     step.on(k)
   }
   function start() {
     data.current = {}
-    setLog(['📞 Calling Saanjha Saathi…'])
+    setLog(['Calling Saanjha Saathi…'])
     setLive(true)
     go(menu)
   }
@@ -85,7 +87,7 @@ export default function CallDemo() {
         if (k === '2') return go(null, T('ठीक है, रद्द कर दिया। धन्यवाद।', 'Okay, cancelled. Thank you.'))
         const l = postLoad({ crop: d.crop, kg: d.kg, from: d.from, to: d.to, day: d.q.day, share: d.q.share, price: d.q.price, byCall: true, farmerId: 'call', farmerName: 'Caller (keypad phone)' })
         go(null, T(`बुक हो गया! ड्राइवर मिलते ही आपको फ़ोन और SMS आएगा। पैसा डिलीवरी पर नकद या UPI से दीजिए। आपका डिलीवरी कोड ${l.deliveryCode.split('').join(' ')} है। धन्यवाद।`, `Booked! You'll get a call and an SMS when a driver accepts. Pay cash or UPI on delivery. Your delivery code is ${l.deliveryCode.split('').join(' ')}. Thank you.`))
-        setLog((x) => [...x, '✅ Load created in the app: drivers can now see it (marked 📞)'])
+        setLog((x) => [...x, '[OK] Load created in the app. Drivers can now see it (marked “by call”).'])
       },
     }
   }
@@ -98,7 +100,7 @@ export default function CallDemo() {
       const phone = '9' + String(Math.floor(100000000 + Math.random() * 899999999))
       const u = registerByCall('Mohan Lal', v, { type: data.current.veh, number: 'PB-10-' + String.fromCharCode(65 + Math.floor(Math.random() * 26)) + '-' + (1000 + Math.floor(Math.random() * 9000)) }, phone)
       data.current.driver = u
-      setLog((x) => [...x, `✅ Driver registered by call: ${u.name}, ${u.vehicle?.type}, ${v} (phone number = ID)`])
+      setLog((x) => [...x, `[OK] Driver registered by call: ${u.name}, ${u.vehicle?.type}, ${v} (phone number = ID)`])
       go(dOffer(), T('बस हो गया, आप सांझा से जुड़ गए! आपका फ़ोन नंबर ही आपकी पहचान है।', "Done, you're on Saanjha! Your phone number is your ID."))
     },
   }
@@ -116,7 +118,7 @@ export default function CallDemo() {
       on: (k) => {
         if (k === '1') {
           acceptByCall(t.id, u.id)
-          setLog((x) => [...x, `✅ Trip accepted by call. Farmers notified; it now shows as assigned in the app.`])
+          setLog((x) => [...x, `[OK] Trip accepted by call. Farmers notified; it now shows as assigned in the app.`])
           go(null, T('बढ़िया! किसानों को बता दिया। रात को पूरा रूट SMS पर भेज देंगे। धन्यवाद।', "Great! The farmers have been told. We'll SMS the full route tonight. Thank you."))
         } else {
           data.current.skipped = [...(data.current.skipped ?? []), t.id]
@@ -130,7 +132,7 @@ export default function CallDemo() {
   const back = me() ? '/' : '/login'
   return (
     <div className="app nonav">
-      <header className="top"><Link to={back} className="back"><b>‹</b>Back</Link><div className="sp" /><div className="brand" style={{ fontSize: 18 }}><Mark size={22} />saanjha</div></header>
+      <header className="top"><Link to={back} className="back"><ChevronLeft size={24} />Back</Link><div className="sp" /><div className="brand" style={{ fontSize: 18 }}><Mark size={22} />saanjha</div></header>
       <div className="page">
         <h2>No smartphone? Just call.</h2>
         <p className="small muted mt8">Small farmers and older drivers use the same Saanjha over an ordinary phone call. Saathi talks; they answer by pressing a key. Try it below; it creates real loads and drivers in the demo data.</p>
@@ -142,9 +144,9 @@ export default function CallDemo() {
               {log.length === 0 ? <div>Press the green key to call.</div> : log.map((x, i) => <div key={i} style={{ marginTop: 4 }}>{x}</div>)}
             </div>
             <div className="keys">
-              <button className="g" onClick={() => press('call')} aria-label="Call">📞</button>
+              <button className="g" onClick={() => press('call')} aria-label="Call"><Phone size={20} /></button>
               <span />
-              <button className="r" onClick={() => press('end')} aria-label="End">⏹</button>
+              <button className="r" onClick={() => press('end')} aria-label="End"><PhoneOff size={20} /></button>
               {keys.map(([k, sub]) => <button key={k} className={live && step?.keys.includes(k) ? 'hl' : ''} onClick={() => press(k)}>{k}<small>{sub}</small></button>)}
             </div>
           </div>
