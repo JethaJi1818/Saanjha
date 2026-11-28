@@ -40,7 +40,7 @@ export default function Login() {
   function demo(id: string) { login(id); nav('/') }
 
   return (
-    <div className="app nonav" style={{ background: 'var(--field)' }}>
+    <div className="app nonav">
       <div className="login">
         <div className="row" style={{ gap: 10, opacity: .9 }}><Mark size={34} /><span className="tiny" style={{ letterSpacing: 2, textTransform: 'uppercase', fontWeight: 700 }}>Shared rural freight</span></div>
         <div className="logo mt24">saanjha<i>.</i></div>
@@ -57,24 +57,24 @@ export default function Login() {
             </button>
             <div className="label mt16">Quick demo <span className="hi">डेमो</span></div>
             <div className="btns">
-              <button className="btn sun sm demo" onClick={() => demo('u-gurpreet')}>Gurpreet Singh<small>Farmer · Kheri</small></button>
-              <button className="btn sun sm demo" onClick={() => demo('u-balwinder')}>Balwinder Singh<small>Driver · Samrala</small></button>
+              <button className="btn ghost sm demo" onClick={() => demo('u-gurpreet')}>Gurpreet Singh<small>Farmer · Kheri</small></button>
+              <button className="btn ghost sm demo" onClick={() => demo('u-balwinder')}>Balwinder Singh<small>Driver · Samrala</small></button>
             </div>
-            <Link to="/call-demo" className="card mt8" style={{ background: 'rgba(255,255,255,.08)', borderColor: 'rgba(255,255,255,.15)', color: 'var(--paper)' }}>
+            <Link to="/call-demo" className="card mt8">
               <b className="row" style={{ gap: 8 }}><Smartphone size={18} /> No smartphone?</b>
-              <div className="small" style={{ opacity: .8, marginTop: 4 }}>See how small farmers and older drivers use Saanjha with a normal phone call →</div>
+              <div className="small muted" style={{ marginTop: 4 }}>See how small farmers and older drivers use Saanjha with a normal phone call →</div>
             </Link>
           </div>
         )}
 
         {step === 'phone' && (
           <div className="mt24">
-            <button className="back" style={{ color: 'var(--paper)' }} onClick={() => setStep('role')}><ChevronLeft size={24} />{role === 'farmer' ? 'Farmer' : 'Driver'}</button>
+            <button className="back" onClick={() => setStep('role')}><ChevronLeft size={24} />{role === 'farmer' ? 'Farmer' : 'Driver'}</button>
             <div className="label">Mobile number <span className="hi">मोबाइल नंबर</span></div>
             <div className="row"><span className="big" style={{ fontSize: 22 }}>+91</span><input className="input" inputMode="numeric" autoFocus value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="98140 00001" maxLength={12} /></div>
             {err && <div className="err mt12">{err}</div>}
-            <button className="btn sun mt16" onClick={sendOtp}>Send code <span className="hi">कोड भेजें</span></button>
-            <p className="small mt12" style={{ opacity: .7 }}>Demo numbers: Gurpreet 9814000001 (farmer), Balwinder 9815000002 (driver). A new number creates a new account.</p>
+            <button className="btn mt16" onClick={sendOtp}>Send code <span className="hi">कोड भेजें</span></button>
+            <p className="small muted mt12">Demo numbers: Gurpreet 9814000001 (farmer), Balwinder 9815000002 (driver). A new number creates a new account.</p>
           </div>
         )}
 
@@ -84,8 +84,8 @@ export default function Login() {
             <div className="label">Enter the 4-digit code <span className="hi">कोड डालें</span></div>
             <input className="input" inputMode="numeric" autoFocus maxLength={4} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))} style={{ letterSpacing: 12, fontSize: 28, textAlign: 'center' }} />
             {err && <div className="err mt12">{err}</div>}
-            <button className="btn sun mt16" onClick={verify}>Verify <span className="hi">आगे</span></button>
-            <button className="btn ghost mt8" style={{ color: 'var(--paper)', borderColor: 'rgba(255,255,255,.3)' }} onClick={() => setStep('phone')}>Change number</button>
+            <button className="btn mt16" onClick={verify}>Verify <span className="hi">आगे</span></button>
+            <button className="btn ghost mt8" onClick={() => setStep('phone')}>Change number</button>
           </div>
         )}
 
@@ -104,7 +104,7 @@ export default function Login() {
               <input className="input" value={vno} onChange={(e) => setVno(e.target.value)} placeholder="PB-10-AB-1234" />
             </>)}
             {err && <div className="err mt12">{err}</div>}
-            <button className="btn sun mt16" onClick={create}>Start <span className="hi">शुरू करें</span></button>
+            <button className="btn mt16" onClick={create}>Start <span className="hi">शुरू करें</span></button>
           </div>
         )}
         <div style={{ flex: 1 }} />

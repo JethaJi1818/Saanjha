@@ -322,3 +322,35 @@ h3{font-size:17px;font-weight:700}
 .navmic .m{width:62px;height:62px;border-radius:50%;background:var(--sarson);display:grid;place-items:center;border:4px solid var(--white);box-shadow:0 8px 20px rgba(15,59,46,.28);animation:ring2 2.6s infinite}
 .navmic .hi{font-size:11px;white-space:nowrap}
 .btns .btn{padding:12px 10px;gap:8px}
+
+/* ===== light theme: paper is the main colour, green / mustard / pink support ===== */
+.top{background:rgba(246,239,226,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--ink);border-bottom:1px solid var(--rule)}
+.top .brand{color:var(--ink)}
+.top .brand i{color:var(--phul)}
+.iconbtn{background:var(--white);border:1px solid var(--rule);color:var(--ink)}
+.walletchip{background:#e6efe9;color:var(--field);border:1px solid #cfe2d6}
+.back{color:var(--ink)}
+.hero{background:transparent;color:var(--ink);padding:20px 16px 4px;border-radius:0}
+.hero h1{color:var(--ink);font-size:30px}
+.hero p{color:var(--muted);opacity:1}
+.lift{margin-top:12px}
+.card.dark{background:#e9f1ec;border-color:#d3e4da;color:var(--ink)}
+.card.accent{border-left:5px solid var(--field2)}
+.ico.dark{background:var(--white);color:var(--field)}
+.stat b{color:var(--field)}
+.miccta{box-shadow:0 6px 18px rgba(26,22,18,.10)}
+.login{background:var(--paper);color:var(--ink);padding-top:calc(36px + env(safe-area-inset-top))}
+.login .logo{color:var(--ink)}
+.login .logo i{color:var(--phul)}
+.login .tag{color:var(--field2)}
+.login .label{color:var(--ink)}
+.login .label .hi{color:var(--muted)}
+.login .input{background:var(--white)}
+.login .big{color:var(--ink)}
+.rolecard{background:var(--white);border:2px solid var(--rule)}
+.rolecard.sel{border-color:var(--rule)}
+.rolecard:active{border-color:var(--field2)}
+.rolecard .e{background:#e6efe9}
+.btn.ghost.demo{background:var(--white);border:1.5px solid var(--rule);color:var(--ink)}
+.btn.ghost.demo small{color:var(--muted);opacity:1}
+.phulband{height:10px}

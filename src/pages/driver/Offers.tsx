@@ -22,11 +22,11 @@ export default function Offers() {
       <div className="hero">
         <div className="between">
           <div><h1>{u.name.split(' ')[0]} ji</h1><p>{u.vehicle?.type} · {u.vehicle?.number} · {VEHICLES[u.vehicle?.type ?? 'Tata Ace'].cap} kg</p></div>
-          <button className="row" onClick={() => { updateMe({ online: !u.online }); toast(u.online ? 'You are offline. No new trips.' : 'You are online') }} style={{ background: 'rgba(255,255,255,.1)', borderRadius: 20, padding: '6px 8px 6px 12px', color: 'var(--paper)', fontWeight: 700 }}>
+          <button className="row" onClick={() => { updateMe({ online: !u.online }); toast(u.online ? 'You are offline. No new trips.' : 'You are online') }} style={{ background: 'var(--white)', border: '1px solid var(--rule)', borderRadius: 20, padding: '6px 8px 6px 12px', fontWeight: 700 }}>
             {u.online ? 'Online' : 'Offline'} <span className={'sw' + (u.online ? ' on' : '')} />
           </button>
         </div>
-        <div className="stats mt16 dark" style={{ background: 'transparent' }}>
+        <div className="stats mt16">
           <div className="stat"><b>{inr(earned)}</b><span>This week</span></div>
           <div className="stat"><b>{week.length}</b><span>Trips this week</span></div>
           <div className="stat"><b>{returns.reduce((a, p) => a + p.km, 0)} km</b><span>Empty km saved</span></div>
@@ -39,10 +39,10 @@ export default function Offers() {
         </button>
 
         {active && (
-          <Link to={`/driver/trip/${active.id}`} className="card dark mt16" style={{ display: 'block' }}>
+          <Link to={`/driver/trip/${active.id}`} className="card accent mt16" style={{ display: 'block' }}>
             <div className="between"><b className="row" style={{ gap: 8 }}><MapIcon size={18} /> Current trip</b><span className="pill wait">{active.status === 'in_transit' ? 'On the way' : active.status === 'picking' ? 'Collecting' : 'Accepted'}</span></div>
-            <div className="route" style={{ color: 'var(--paper)' }}>{[...new Set(tripLoads(active).map((l) => l.from))].join(' → ')} → {active.to}</div>
-            <div className="small" style={{ opacity: .8 }}>{inr(active.fare)}{active.returnLoad ? ` + return ${inr(active.returnLoad.pay)}` : ''} · tap to open</div>
+            <div className="route">{[...new Set(tripLoads(active).map((l) => l.from))].join(' → ')} → {active.to}</div>
+            <div className="small muted">{inr(active.fare)}{active.returnLoad ? ` + return ${inr(active.returnLoad.pay)}` : ''} · tap to open</div>
           </Link>
         )}
 

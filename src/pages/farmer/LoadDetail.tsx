@@ -51,7 +51,7 @@ export default function LoadDetail() {
 
         {l.status === 'searching' && (
           <div className="card dark mt12">
-            <div className="row"><span className="ico dark"><Search size={22} /></span><div><b>Finding a driver…</b><div className="small" style={{ opacity: .8 }}>Your trip is on offer to tempo owners near {l.from}.</div></div></div>
+            <div className="row"><span className="ico dark"><Search size={22} /></span><div><b>Finding a driver…</b><div className="small muted">Your trip is on offer to tempo owners near {l.from}.</div></div></div>
             {n > 0 && <div className="small mt12"><Handshake size={15} className="i" /> Sharing with {n} neighbour{n > 1 ? 's' : ''}: {tripLoads(t!).filter((x) => x.id !== l.id).map((x) => `${x.farmerName} (${x.from})`).join(', ')}</div>}
             <div className="tiny mt12" style={{ opacity: .7 }}>Demo: log out and log in as a driver to accept it, or turn on “Auto-match drivers” in Profile.</div>
           </div>

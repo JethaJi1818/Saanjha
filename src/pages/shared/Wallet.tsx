@@ -15,13 +15,13 @@ export default function Wallet() {
   return (
     <Screen title="Wallet" back>
       <div className="page">
-        <div className="card dark">
-          <div className="small" style={{ opacity: .8 }}>Available balance · बैलेंस</div>
-          <div className="big" style={{ fontSize: 42, color: 'var(--sarson)' }}>{inr(w.balance)}</div>
-          {u.role === 'farmer' && <div className="small row" style={{ opacity: .85, gap: 6 }}><ShieldCheck size={15} /> {inr(w.held)} held safely for your loads</div>}
+        <div className="card">
+          <div className="small muted">Available balance · बैलेंस</div>
+          <div className="big" style={{ fontSize: 42, color: 'var(--field)' }}>{inr(w.balance)}</div>
+          {u.role === 'farmer' && <div className="small row muted" style={{ gap: 6 }}><ShieldCheck size={15} color="var(--leaf)" /> {inr(w.held)} held safely for your loads</div>}
           <div className="btns mt16">
-            {u.role === 'farmer' ? <button className="btn sun" onClick={() => setTop(true)}><CirclePlus size={20} /> Add money</button> : <button className="btn sun" onClick={() => setOut(true)}><Landmark size={20} /> Withdraw</button>}
-            {u.role === 'farmer' ? <button className="btn ghost" style={{ color: 'var(--paper)', borderColor: 'rgba(255,255,255,.3)' }} onClick={() => setOut(true)}>Withdraw</button> : <button className="btn ghost" style={{ color: 'var(--paper)', borderColor: 'rgba(255,255,255,.3)' }} onClick={() => setTop(true)}>Add money</button>}
+            {u.role === 'farmer' ? <button className="btn" onClick={() => setTop(true)}><CirclePlus size={20} /> Add money</button> : <button className="btn" onClick={() => setOut(true)}><Landmark size={20} /> Withdraw</button>}
+            {u.role === 'farmer' ? <button className="btn ghost" onClick={() => setOut(true)}>Withdraw</button> : <button className="btn ghost" onClick={() => setTop(true)}>Add money</button>}
           </div>
         </div>
         <div className="card mt12">
