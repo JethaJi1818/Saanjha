@@ -42,9 +42,12 @@ export default function Login() {
   return (
     <div className="app nonav">
       <div className="login">
-        <div className="row" style={{ gap: 10, opacity: .9 }}><Mark size={34} /><span className="tiny" style={{ letterSpacing: 2, textTransform: 'uppercase', fontWeight: 700 }}>Shared rural freight</span></div>
-        <div className="logo mt24">saanjha<i>.</i></div>
-        <div className="tag">When neighbours share a tempo, everyone pays less.</div>
+        <div className="loginhead">
+          <div className="row" style={{ gap: 10 }}><Mark size={34} /><span className="tiny" style={{ letterSpacing: 2, textTransform: 'uppercase', fontWeight: 700, color: '#cfe0d5' }}>Shared rural freight</span></div>
+          <div className="logo mt24">saanjha<i>.</i></div>
+          <div className="tag">When neighbours share a tempo, everyone pays less.</div>
+          <div className="hc-band" />
+        </div>
 
         {step === 'role' && (
           <div className="stack mt24">

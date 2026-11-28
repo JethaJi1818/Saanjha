@@ -17,9 +17,18 @@ export default function FarmerHome() {
   const w = wallet(u.id)
   return (
     <Screen>
-      <div className="hero">
-        <h1>Sat Sri Akal, {u.name.split(' ')[0]}</h1>
-        <p>{u.village} · {active.length ? `${active.length} load${active.length > 1 ? 's' : ''} on the move` : 'Ready when your harvest is'}</p>
+      <div className="page" style={{ paddingBottom: 0 }}>
+        <div className="herocard">
+          <p className="hc-k">{u.village} · Farmer</p>
+          <h1>Sat Sri Akal, {u.name.split(' ')[0]}</h1>
+          <p className="hc-sub">{active.length ? `${active.length} load${active.length > 1 ? 's' : ''} on the move` : 'Ready when your harvest is'}</p>
+          <div className="hc-stats">
+            <div><b>{active.length}</b><span>Active loads</span></div>
+            <div><b>{inr(saved)}</b><span>Saved by sharing</span></div>
+            <div><b>{inr(w.balance)}</b><span>Wallet</span></div>
+          </div>
+          <div className="hc-band" />
+        </div>
       </div>
       <div className="page lift">
         <button className="miccta" onClick={openSaathi}>
@@ -42,7 +51,7 @@ export default function FarmerHome() {
           const t = tripById(l.tripId)
           const n = t ? tripLoads(t).length - 1 : 0
           return (
-            <Link key={l.id} to={`/farmer/load/${l.id}`} className="card tap">
+            <Link key={l.id} to={`/farmer/load/${l.id}`} className={'card tap st-' + l.status}>
               <div className="between"><StatusPill status={l.status} /><span className="lock"><Lock size={12} strokeWidth={2.6} /> {inr(l.quoted)}</span></div>
               <div className="route">{l.from} <span className="ar">→</span> {l.to}</div>
               <div className="meta"><CropIcon crop={l.crop} /> {l.crop} · {l.kg} kg · {dayLabel(l.day)}</div>
@@ -54,10 +63,10 @@ export default function FarmerHome() {
 
         <div className="sec">Quick actions</div>
         <div className="tiles">
-          <Link to="/farmer/loads" className="tile"><span className="ic"><Package size={22} /></span><b>My loads</b><span>Track and see history</span></Link>
-          <Link to="/wallet" className="tile"><span className="ic"><Wallet size={22} /></span><b>{inr(w.balance)}</b><span>Wallet · {inr(w.held)} held safely</span></Link>
-          <button className="tile" onClick={() => startCall({ name: 'Saanjha Helpline', sub: 'Support · Hindi / Punjabi', lines: ['सत श्री अकाल, सांझा हेल्पलाइन से हरप्रीत बोल रही हूँ। बताइए, मैं आपकी क्या मदद करूँ?'] })}><span className="ic"><Headphones size={22} /></span><b>Talk to a person</b><span>Free helpline call</span></button>
-          <Link to="/help" className="tile"><span className="ic"><CircleHelp size={22} /></span><b>How it works</b><span>Prices, safety, payments</span></Link>
+          <Link to="/farmer/loads" className="tile t-green"><span className="ic"><Package size={22} /></span><b>My loads</b><span>Track and see history</span></Link>
+          <Link to="/wallet" className="tile t-sun"><span className="ic"><Wallet size={22} /></span><b>{inr(w.balance)}</b><span>Wallet · {inr(w.held)} held safely</span></Link>
+          <button className="tile t-pink" onClick={() => startCall({ name: 'Saanjha Helpline', sub: 'Support · Hindi / Punjabi', lines: ['सत श्री अकाल, सांझा हेल्पलाइन से हरप्रीत बोल रही हूँ। बताइए, मैं आपकी क्या मदद करूँ?'] })}><span className="ic"><Headphones size={22} /></span><b>Talk to a person</b><span>Free helpline call</span></button>
+          <Link to="/help" className="tile t-blue"><span className="ic"><CircleHelp size={22} /></span><b>How it works</b><span>Prices, safety, payments</span></Link>
         </div>
 
         {saved > 0 && <div className="card sun mt16"><b className="row" style={{ gap: 8 }}><PartyPopper size={20} /> You've saved {inr(saved)} by sharing tempos</b></div>}

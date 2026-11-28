@@ -19,17 +19,20 @@ export default function Offers() {
   const returns = week.filter((p) => p.route.startsWith('Return'))
   return (
     <Screen>
-      <div className="hero">
-        <div className="between">
-          <div><h1>{u.name.split(' ')[0]} ji</h1><p>{u.vehicle?.type} · {u.vehicle?.number} · {VEHICLES[u.vehicle?.type ?? 'Tata Ace'].cap} kg</p></div>
-          <button className="row" onClick={() => { updateMe({ online: !u.online }); toast(u.online ? 'You are offline. No new trips.' : 'You are online') }} style={{ background: 'var(--white)', border: '1px solid var(--rule)', borderRadius: 20, padding: '6px 8px 6px 12px', fontWeight: 700 }}>
-            {u.online ? 'Online' : 'Offline'} <span className={'sw' + (u.online ? ' on' : '')} />
-          </button>
-        </div>
-        <div className="stats mt16">
-          <div className="stat"><b>{inr(earned)}</b><span>This week</span></div>
-          <div className="stat"><b>{week.length}</b><span>Trips this week</span></div>
-          <div className="stat"><b>{returns.reduce((a, p) => a + p.km, 0)} km</b><span>Empty km saved</span></div>
+      <div className="page" style={{ paddingBottom: 0 }}>
+        <div className="herocard">
+          <div className="between" style={{ alignItems: 'flex-start' }}>
+            <div><p className="hc-k">{u.vehicle?.type} · {u.vehicle?.number}</p><h1>{u.name.split(' ')[0]} ji</h1><p className="hc-sub">Carries up to {VEHICLES[u.vehicle?.type ?? 'Tata Ace'].cap} kg</p></div>
+            <button className="hc-toggle" onClick={() => { updateMe({ online: !u.online }); toast(u.online ? 'You are offline. No new trips.' : 'You are online') }}>
+              {u.online ? 'Online' : 'Offline'} <span className={'sw' + (u.online ? ' on' : '')} />
+            </button>
+          </div>
+          <div className="hc-stats">
+            <div><b>{inr(earned)}</b><span>This week</span></div>
+            <div><b>{week.length}</b><span>Trips this week</span></div>
+            <div><b>{returns.reduce((a, p) => a + p.km, 0)} km</b><span>Empty km saved</span></div>
+          </div>
+          <div className="hc-band" />
         </div>
       </div>
       <div className="page lift">
@@ -53,8 +56,8 @@ export default function Offers() {
         <p className="small muted center mt16">You choose every load. Skipping never affects your rating.</p>
         <div className="sec">Your earnings</div>
         <div className="tiles">
-          <Link to="/driver/earnings" className="tile"><span className="ic"><TrendingUp size={22} /></span><b>{week.length} trips</b><span>Count & history</span></Link>
-          <Link to="/wallet" className="tile"><span className="ic"><Wallet size={22} /></span><b>{inr(wallet(u.id).balance)}</b><span>Withdraw to UPI</span></Link>
+          <Link to="/driver/earnings" className="tile t-green"><span className="ic"><TrendingUp size={22} /></span><b>{week.length} trips</b><span>Count & history</span></Link>
+          <Link to="/wallet" className="tile t-sun"><span className="ic"><Wallet size={22} /></span><b>{inr(wallet(u.id).balance)}</b><span>Withdraw to UPI</span></Link>
         </div>
       </div>
     </Screen>
@@ -75,7 +78,7 @@ function OfferCard({ t, busy, onOpen }: { t: Trip; busy: boolean; onOpen: (id: s
     try { acceptTrip(t.id, ret); toast('Trip accepted. Farmers notified.'); onOpen(t.id) } catch (e: any) { setErr(e.message) }
   }
   return (
-    <div className="card">
+    <div className="card offer">
       <div className="between">
         <span className={'pill ' + (loads.length > 1 ? 'wait' : 'info')}>{loads.length > 1 ? `Shared · ${loads.length} shippers` : 'Single load'}{loads.some((l) => l.byCall) ? ' · by call' : ''}</span>
         <span className="big" style={{ fontSize: 26 }}>{inr(t.fare + (ret && t.returnLoad ? t.returnLoad.pay : 0))}</span>

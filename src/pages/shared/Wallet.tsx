@@ -15,14 +15,15 @@ export default function Wallet() {
   return (
     <Screen title="Wallet" back>
       <div className="page">
-        <div className="card">
-          <div className="small muted">Available balance · बैलेंस</div>
-          <div className="big" style={{ fontSize: 42, color: 'var(--field)' }}>{inr(w.balance)}</div>
-          {u.role === 'farmer' && <div className="small row muted" style={{ gap: 6 }}><ShieldCheck size={15} color="var(--leaf)" /> {inr(w.held)} held safely for your loads</div>}
+        <div className="herocard">
+          <p className="hc-k">Available balance · बैलेंस</p>
+          <div className="big" style={{ fontSize: 44, color: 'var(--sarson)' }}>{inr(w.balance)}</div>
+          {u.role === 'farmer' && <div className="small row" style={{ gap: 6, color: '#cfe0d5' }}><ShieldCheck size={15} /> {inr(w.held)} held safely for your loads</div>}
           <div className="btns mt16">
-            {u.role === 'farmer' ? <button className="btn" onClick={() => setTop(true)}><CirclePlus size={20} /> Add money</button> : <button className="btn" onClick={() => setOut(true)}><Landmark size={20} /> Withdraw</button>}
-            {u.role === 'farmer' ? <button className="btn ghost" onClick={() => setOut(true)}>Withdraw</button> : <button className="btn ghost" onClick={() => setTop(true)}>Add money</button>}
+            {u.role === 'farmer' ? <button className="btn sun" onClick={() => setTop(true)}><CirclePlus size={20} /> Add money</button> : <button className="btn sun" onClick={() => setOut(true)}><Landmark size={20} /> Withdraw</button>}
+            {u.role === 'farmer' ? <button className="btn hc-ghost" onClick={() => setOut(true)}>Withdraw</button> : <button className="btn hc-ghost" onClick={() => setTop(true)}>Add money</button>}
           </div>
+          <div className="hc-band" />
         </div>
         <div className="card mt12">
           <b className="row" style={{ gap: 8 }}><ShieldCheck size={18} color="var(--leaf)" /> How payment security works</b>
