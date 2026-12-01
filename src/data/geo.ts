@@ -40,12 +40,46 @@ export function vehicleFor(kg: number): VehicleType {
   return 'Tractor trolley'
 }
 
-export const CROPS = [
-  { id: 'Wheat', hi: 'गेहूं', perishable: false },
-  { id: 'Paddy', hi: 'धान', perishable: false },
-  { id: 'Potato', hi: 'आलू', perishable: true },
-  { id: 'Vegetables', hi: 'सब्ज़ी', perishable: true },
-  { id: 'Fertiliser', hi: 'खाद', perishable: false },
-  { id: 'Other', hi: 'अन्य', perishable: false },
+export const PUNJABI: Record<string, string> = {
+  Kheri: 'ਖੇੜੀ', Bhagwanpura: 'ਭਗਵਾਨਪੁਰਾ', Rampur: 'ਰਾਮਪੁਰ', Machhiwara: 'ਮਾਛੀਵਾੜਾ', Bhamian: 'ਭਮੀਆਂ', Doraha: 'ਦੋਰਾਹਾ',
+  Payal: 'ਪਾਇਲ', Sahnewal: 'ਸਾਹਨੇਵਾਲ', Mullanpur: 'ਮੁੱਲਾਂਪੁਰ', Raikot: 'ਰਾਏਕੋਟ', Samrala: 'ਸਮਰਾਲਾ',
+  'Khanna Mandi': 'ਖੰਨਾ ਮੰਡੀ', 'Samrala Mandi': 'ਸਮਰਾਲਾ ਮੰਡੀ', 'Ludhiana Mandi': 'ਲੁਧਿਆਣਾ ਮੰਡੀ', 'Jagraon Mandi': 'ਜਗਰਾਓਂ ਮੰਡੀ',
+}
+export const placeLocal = (p: string, lang: string) => (lang === 'pa' ? PUNJABI[p] : HINDI[p]) ?? p
+
+export interface Crop { id: string; hi: string; pa: string; perishable: boolean; group: 'grain' | 'veg' | 'other' }
+export const VEGETABLES: Crop[] = [
+  { id: 'Potato', hi: 'आलू', pa: 'ਆਲੂ', perishable: false, group: 'veg' },
+  { id: 'Onion', hi: 'प्याज़', pa: 'ਪਿਆਜ਼', perishable: false, group: 'veg' },
+  { id: 'Tomato', hi: 'टमाटर', pa: 'ਟਮਾਟਰ', perishable: true, group: 'veg' },
+  { id: 'Cauliflower', hi: 'फूलगोभी', pa: 'ਫੁੱਲ ਗੋਭੀ', perishable: true, group: 'veg' },
+  { id: 'Cabbage', hi: 'पत्तागोभी', pa: 'ਬੰਦ ਗੋਭੀ', perishable: true, group: 'veg' },
+  { id: 'Brinjal', hi: 'बैंगन', pa: 'ਬੈਂਗਣ', perishable: true, group: 'veg' },
+  { id: 'Okra', hi: 'भिंडी', pa: 'ਭਿੰਡੀ', perishable: true, group: 'veg' },
+  { id: 'Peas', hi: 'मटर', pa: 'ਮਟਰ', perishable: true, group: 'veg' },
+  { id: 'Carrot', hi: 'गाजर', pa: 'ਗਾਜਰ', perishable: true, group: 'veg' },
+  { id: 'Radish', hi: 'मूली', pa: 'ਮੂਲੀ', perishable: true, group: 'veg' },
+  { id: 'Spinach', hi: 'पालक', pa: 'ਪਾਲਕ', perishable: true, group: 'veg' },
+  { id: 'Mustard greens', hi: 'सरसों का साग', pa: 'ਸਰ੍ਹੋਂ ਦਾ ਸਾਗ', perishable: true, group: 'veg' },
+  { id: 'Bottle gourd', hi: 'लौकी', pa: 'ਘੀਆ', perishable: true, group: 'veg' },
+  { id: 'Bitter gourd', hi: 'करेला', pa: 'ਕਰੇਲਾ', perishable: true, group: 'veg' },
+  { id: 'Pumpkin', hi: 'कद्दू', pa: 'ਕੱਦੂ', perishable: true, group: 'veg' },
+  { id: 'Cucumber', hi: 'खीरा', pa: 'ਖੀਰਾ', perishable: true, group: 'veg' },
+  { id: 'Capsicum', hi: 'शिमला मिर्च', pa: 'ਸ਼ਿਮਲਾ ਮਿਰਚ', perishable: true, group: 'veg' },
+  { id: 'Green chilli', hi: 'हरी मिर्च', pa: 'ਹਰੀ ਮਿਰਚ', perishable: true, group: 'veg' },
+  { id: 'Garlic', hi: 'लहसुन', pa: 'ਲਸਣ', perishable: false, group: 'veg' },
+  { id: 'Ginger', hi: 'अदरक', pa: 'ਅਦਰਕ', perishable: false, group: 'veg' },
 ]
-export const cropHi = (c: string) => CROPS.find((x) => x.id === c)?.hi ?? c
+export const CROPS: Crop[] = [
+  { id: 'Wheat', hi: 'गेहूं', pa: 'ਕਣਕ', perishable: false, group: 'grain' },
+  { id: 'Paddy', hi: 'धान', pa: 'ਝੋਨਾ', perishable: false, group: 'grain' },
+  { id: 'Maize', hi: 'मक्का', pa: 'ਮੱਕੀ', perishable: false, group: 'grain' },
+  ...VEGETABLES,
+  { id: 'Vegetables', hi: 'मिली-जुली सब्ज़ी', pa: 'ਰਲਵੀਂ ਸਬਜ਼ੀ', perishable: true, group: 'veg' },
+  { id: 'Fertiliser', hi: 'खाद', pa: 'ਖਾਦ', perishable: false, group: 'other' },
+  { id: 'Other', hi: 'अन्य', pa: 'ਹੋਰ', perishable: false, group: 'other' },
+]
+export const cropOf = (c: string) => CROPS.find((x) => x.id === c)
+export const cropHi = (c: string) => cropOf(c)?.hi ?? c
+export const cropLocal = (c: string, lang: string) => (lang === 'pa' ? cropOf(c)?.pa : cropOf(c)?.hi) ?? c
+export const isVeg = (c: string) => cropOf(c)?.group === 'veg'

@@ -3,6 +3,7 @@ import { Screen } from '../../components/Shell'
 import { TopUpSheet, WithdrawSheet } from '../../components/Money'
 import { me, useStore, wallet } from '../../data/store'
 import { ago, inr } from '../../lib'
+import { Loc } from '../../components/Loc'
 import { CirclePlus, Landmark, ShieldCheck, CircleCheckBig, Undo2, Truck } from '../../components/Icons'
 
 export default function Wallet() {
@@ -16,7 +17,7 @@ export default function Wallet() {
     <Screen title="Wallet" back>
       <div className="page">
         <div className="herocard">
-          <p className="hc-k">Available balance · बैलेंस</p>
+          <p className="hc-k">Available balance · <Loc hi="बैलेंस" pa="ਬਕਾਇਆ" /></p>
           <div className="big" style={{ fontSize: 44, color: 'var(--sarson)' }}>{inr(w.balance)}</div>
           {u.role === 'farmer' && <div className="small row" style={{ gap: 6, color: '#cfe0d5' }}><ShieldCheck size={15} /> {inr(w.held)} held safely for your loads</div>}
           <div className="btns mt16">

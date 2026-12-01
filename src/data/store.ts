@@ -1,10 +1,10 @@
 import { useSyncExternalStore } from 'react'
 import { VEHICLES, vehicleFor, km, HINDI } from './geo'
 import { fareFor, poolFor, split, soloFare, tripKm } from './pricing'
-import type { Load, Message, Notice, PastTrip, ReturnLoad, State, Trip, TripStatus, User, Wallet } from './types'
+import type { Load, Message, Notice, PastTrip, State, Trip, TripStatus, User, Wallet } from './types'
 import { code4, inr, uid } from '../lib'
 
-const KEY = 'saanjha:v1'
+const KEY = 'saanjha:v2'
 const H = 3600_000, D = 24 * H
 
 export const SIM_DRIVERS = [
@@ -13,17 +13,6 @@ export const SIM_DRIVERS = [
   { id: 'sim-jagtar', name: 'Jagtar Singh', vehicle: 'Tractor trolley' as const, number: 'PB-10-R-6603', phone: '9815066603' },
 ]
 
-const RETURNS: Omit<ReturnLoad, 'id' | 'status'>[] = [
-  { from: 'Khanna Mandi', to: 'Samrala', kg: 600, what: 'Urea', dealer: 'Gill Fertilisers', pay: 900 },
-  { from: 'Ludhiana Mandi', to: 'Machhiwara', kg: 300, what: 'PVC pipes', dealer: 'Sharma Pipes', pay: 800 },
-  { from: 'Ludhiana Mandi', to: 'Doraha', kg: 400, what: 'Seed', dealer: 'Kisan Seed Store', pay: 700 },
-  { from: 'Samrala Mandi', to: 'Kheri', kg: 500, what: 'DAP fertiliser', dealer: 'Punjab Agro Inputs', pay: 600 },
-  { from: 'Jagraon Mandi', to: 'Mullanpur', kg: 500, what: 'Cattle feed', dealer: 'Mehta Feeds', pay: 650 },
-]
-const returnFor = (mandi: string): ReturnLoad | undefined => {
-  const r = RETURNS.find((x) => x.from === mandi)
-  return r ? { ...r, id: uid('r-'), status: 'offered' } : undefined
-}
 
 function seedLoad(name: string, from: string, to: string, kg: number, crop: string, day: number, windowEnd: number): Load {
   return { id: uid('l-'), farmerId: 'seed', farmerName: name, crop, kg, from, to, day, windowEnd, share: true, quoted: 0, soloFare: soloFare(kg, from, to), status: 'searching', createdAt: Date.now() - 3 * H, deliveryCode: code4(), payment: 'held', seed: true }
@@ -36,7 +25,7 @@ function makeTrip(loads: Load[], to: string, day: number, opts: Partial<Trip> = 
   const fare = fareFor(vehicleType, distance)
   const shares = split(loads.map((l) => ({ from: l.from, kg: l.kg })), to, fare)
   loads.forEach((l, i) => { if (l.seed) l.quoted = shares[i] })
-  return { id: uid('t-'), loadIds: loads.map((l) => l.id), to, day, vehicleType, fare, km: distance, status: 'open', pickedLoadIds: [], skippedBy: [], history: [{ status: 'open', at: Date.now() }], createdAt: Date.now(), returnLoad: returnFor(to), ...opts }
+  return { id: uid('t-'), loadIds: loads.map((l) => l.id), to, day, vehicleType, fare, km: distance, status: 'open', pickedLoadIds: [], skippedBy: [], history: [{ status: 'open', at: Date.now() }], createdAt: Date.now(), ...opts }
 }
 
 function seed(): State {
@@ -53,8 +42,8 @@ function seed(): State {
     seedLoad('Harpreet', 'Kheri', 'Samrala Mandi', 300, 'Paddy', 0, 1),
     seedLoad('Gurnam', 'Bhagwanpura', 'Samrala Mandi', 350, 'Paddy', 1, 2),
     seedLoad('Mohinder', 'Rampur', 'Samrala Mandi', 200, 'Paddy', 2, 2),
-    seedLoad('Kuldeep', 'Doraha', 'Ludhiana Mandi', 300, 'Vegetables', 0, 1),
-    seedLoad('Harjit', 'Sahnewal', 'Ludhiana Mandi', 260, 'Vegetables', 1, 2),
+    seedLoad('Kuldeep', 'Doraha', 'Ludhiana Mandi', 300, 'Tomato', 0, 1),
+    seedLoad('Harjit', 'Sahnewal', 'Ludhiana Mandi', 260, 'Cauliflower', 1, 2),
     seedLoad('Bhupinder', 'Payal', 'Ludhiana Mandi', 250, 'Wheat', 2, 2),
     seedLoad('Baljit', 'Mullanpur', 'Jagraon Mandi', 350, 'Wheat', 0, 1),
     seedLoad('Tarsem', 'Raikot', 'Jagraon Mandi', 300, 'Wheat', 1, 2),
@@ -69,25 +58,25 @@ function seed(): State {
   const past: PastTrip[] = [
     { id: 'p1', at: now - 0.4 * D, route: 'Kheri → Samrala Mandi', km: 18, pay: 1500, kg: 900 },
     { id: 'p2', at: now - 1.3 * D, route: 'Machhiwara → Ludhiana Mandi', km: 38, pay: 2250, kg: 820 },
-    { id: 'p3', at: now - 1.4 * D, route: 'Return: Ludhiana Mandi → Doraha', km: 24, pay: 700, kg: 400 },
+    { id: 'p3', at: now - 1.4 * D, route: 'Bhamian → Ludhiana Mandi', km: 34, pay: 2100, kg: 760 },
     { id: 'p4', at: now - 2.5 * D, route: 'Doraha → Ludhiana Mandi', km: 24, pay: 1700, kg: 700 },
     { id: 'p5', at: now - 4.2 * D, route: 'Rampur → Khanna Mandi', km: 39, pay: 2300, kg: 950 },
-    { id: 'p6', at: now - 4.4 * D, route: 'Return: Khanna Mandi → Samrala', km: 25, pay: 900, kg: 600 },
+    { id: 'p6', at: now - 4.4 * D, route: 'Payal → Doraha → Khanna Mandi', km: 28, pay: 1850, kg: 750 },
   ]
   const wallets: Record<string, Wallet> = {
     'u-gurpreet': { balance: 5000, held: 0, txns: [{ id: uid(), at: now - 2 * D, amount: 5000, kind: 'topup', note: 'Added from UPI (PhonePe)' }] },
     'u-balwinder': { balance: 2350, held: 0, txns: [
       { id: uid(), at: now - 0.4 * D, amount: 1500, kind: 'earning', note: 'Trip: Kheri → Samrala Mandi' },
       { id: uid(), at: now - 1 * D, amount: -6000, kind: 'withdraw', note: 'Withdrawn to UPI balwinder@upi' },
-      { id: uid(), at: now - 1.3 * D, amount: 2950, kind: 'earning', note: 'Trip + return load, Ludhiana' },
-      { id: uid(), at: now - 4.2 * D, amount: 3900, kind: 'earning', note: 'Trips this week' },
+      { id: uid(), at: now - 1.3 * D, amount: 4350, kind: 'earning', note: 'Trips to Ludhiana Mandi' },
+      { id: uid(), at: now - 4.2 * D, amount: 4150, kind: 'earning', note: 'Trips to Khanna Mandi' },
     ] },
   }
   const notices: Notice[] = [
     { id: uid(), userId: 'u-gurpreet', text: 'Welcome to Saanjha! Tap the big mic and just say what you want to send.', at: now - D, read: false, tone: 'info' },
     { id: uid(), userId: 'u-balwinder', text: '2 new trips near you. Accept with one tap, or skip; skipping never counts against you.', at: now - H, read: false, tone: 'info' },
   ]
-  return { v: 1, users, loads: [...waiting, ...potato, ...paddy], trips: [t1, t2], wallets, messages: [], notices, pastTrips: { 'u-balwinder': past }, settings: { autoMatch: false, voiceLang: 'hi' } }
+  return { v: 2, users, loads: [...waiting, ...potato, ...paddy], trips: [t1, t2], wallets, messages: [], notices, pastTrips: { 'u-balwinder': past }, settings: { autoMatch: false, lang: 'hi' } }
 }
 
 let state: State = load()
@@ -95,7 +84,7 @@ const listeners = new Set<() => void>()
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) { const s = JSON.parse(raw); if (s.v === 1) return s }
+    if (raw) { const s = JSON.parse(raw); if (s.v === 2) return s }
   } catch {}
   return seed()
 }
@@ -157,6 +146,9 @@ export function logout() { state.sessionId = undefined; commit() }
 export function updateMe(patch: Partial<User>) {
   state.users = state.users.map((u) => (u.id === state.sessionId ? { ...u, ...patch } : u))
   commit()
+}
+export function setOnline(on: boolean) {
+  updateMe({ online: on })
 }
 export function setSetting<K extends keyof State['settings']>(k: K, v: State['settings'][K]) { state.settings = { ...state.settings, [k]: v }; commit() }
 export function resetDemo() { const keep = state.sessionId; state = seed(); if (keep && state.users.some((u) => u.id === keep)) state.sessionId = keep; commit() }
@@ -246,15 +238,13 @@ export function withdraw(amount: number, upi: string) {
 export function offersFor(driverId: string) {
   return state.trips.filter((t) => t.status === 'open' && !t.skippedBy.includes(driverId))
 }
-export function acceptTrip(tripId: string, withReturn: boolean) {
+export function acceptTrip(tripId: string) {
   const d = me()!
   const t = tripById(tripId)!
   const cap = VEHICLES[d.vehicle?.type ?? 'Tata Ace'].cap
   if (tripKg(t) > cap) throw new Error(`This trip needs a ${t.vehicleType}. Your vehicle carries ${cap} kg.`)
   if (state.trips.some((x) => x.driverId === d.id && ['accepted', 'picking', 'in_transit'].includes(x.status))) throw new Error('Finish your current trip first.')
   Object.assign(t, { driverId: d.id, driverName: d.name, vehicleNo: d.vehicle?.number, simulated: false, acceptedAt: Date.now() })
-  if (t.returnLoad) t.returnLoad.status = withReturn ? 'accepted' : 'offered'
-  if (!withReturn) t.returnLoad = undefined
   setTrip(t, 'accepted', `Accepted by ${d.name}`)
   tripLoads(t).forEach((l) => { l.status = 'matched'; notify(l.farmerId, `${d.name}'s ${d.vehicle?.type} (${d.vehicle?.number}) will pick up your ${l.crop.toLowerCase()} ${dayWord(t.day)} at 7:30 AM.`, `/farmer/load/${l.id}`, 'good') })
   notify(d.id, `Trip accepted. ${tripLoads(t).length} pickup${tripLoads(t).length > 1 ? 's' : ''}, then ${t.to}.`, `/driver/trip/${t.id}`, 'good')
@@ -308,25 +298,10 @@ function completeTrip(t: Trip) {
     wallet(t.driverId).balance += pay
     txn(t.driverId, pay, 'earning', `Trip: ${tripRoute(t)}`)
     ;(state.pastTrips[t.driverId] ??= []).unshift({ id: t.id, at: Date.now(), route: tripRoute(t), km: t.km, pay, kg: live.reduce((a, l) => a + l.kg, 0) })
-    notify(t.driverId, `${inr(pay)} added to your wallet for ${tripRoute(t)}.${t.returnLoad?.status === 'accepted' ? ` Next: pick up ${t.returnLoad.what.toLowerCase()} for the ride home.` : ''}`, `/driver/trip/${t.id}`, 'good')
+    notify(t.driverId, `${inr(pay)} added to your wallet for ${tripRoute(t)}.`, `/driver/trip/${t.id}`, 'good')
   }
 }
 export const tripRoute = (t: Trip) => [...new Set(tripLoads(t).map((l) => l.from))].join(' → ') + ' → ' + t.to
-
-export function returnStep(tripId: string) {
-  const t = tripById(tripId)!
-  const r = t.returnLoad
-  if (!r || !t.driverId) return
-  if (r.status === 'accepted') r.status = 'picked'
-  else if (r.status === 'picked') {
-    r.status = 'delivered'
-    wallet(t.driverId).balance += r.pay
-    txn(t.driverId, r.pay, 'earning', `Return load: ${r.what} to ${r.to}`)
-    ;(state.pastTrips[t.driverId] ??= []).unshift({ id: r.id, at: Date.now(), route: `Return: ${r.from} → ${r.to}`, km: km(r.to, r.from), pay: r.pay, kg: r.kg })
-    notify(t.driverId, `${inr(r.pay)} added for the return load. No empty ride home today!`, '/driver/trips', 'good')
-  }
-  commit()
-}
 
 export function cancelByDriver(tripId: string, reason: string) {
   const t = tripById(tripId)!
@@ -338,7 +313,6 @@ export function cancelByDriver(tripId: string, reason: string) {
   const newFare = Math.min(t.fare, fareFor(sim.vehicle === 'Tata Ace' ? t.vehicleType : sim.vehicle, t.km))
   const saving = t.fare - newFare
   Object.assign(t, { driverId: sim.id, driverName: sim.name, vehicleNo: sim.number, simulated: true, acceptedAt: Date.now(), rematchedFrom: old, fare: newFare })
-  if (t.returnLoad) t.returnLoad = undefined
   t.pickedLoadIds = []
   setTrip(t, 'accepted', `${old} cancelled (${reason}). Re-matched to ${sim.name}`)
   tripLoads(t).forEach((l) => {
@@ -386,7 +360,6 @@ export function tick() {
       const kg = tripKg(t)
       const sim = SIM_DRIVERS.find((s) => VEHICLES[s.vehicle].cap >= kg)!
       Object.assign(t, { driverId: sim.id, driverName: sim.name, vehicleNo: sim.number, simulated: true, acceptedAt: now })
-      t.returnLoad = undefined
       setTrip(t, 'accepted', `Auto-matched to ${sim.name}`)
       tripLoads(t).forEach((l) => { l.status = 'matched'; notify(l.farmerId, `${sim.name}'s ${sim.vehicle} (${sim.number}) will pick up your ${l.crop.toLowerCase()}.`, `/farmer/load/${l.id}`, 'good') })
       changed = true
@@ -428,7 +401,6 @@ export function acceptByCall(tripId: string, userId: string) {
   const d = state.users.find((u) => u.id === userId)!
   const t = tripById(tripId)!
   Object.assign(t, { driverId: d.id, driverName: d.name, vehicleNo: d.vehicle?.number, simulated: true, acceptedAt: Date.now() })
-  t.returnLoad = undefined
   setTrip(t, 'accepted', `Accepted by phone call (${d.name})`)
   tripLoads(t).forEach((l) => { l.status = 'matched'; notify(l.farmerId, `${d.name} (${d.vehicle?.number}) accepted your trip by phone call.`, `/farmer/load/${l.id}`, 'good') })
   commit()

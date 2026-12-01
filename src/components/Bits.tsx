@@ -2,10 +2,8 @@ import type { Load, Trip } from '../data/types'
 import { POS, km } from '../data/geo'
 import { CropIcon } from './Icons'
 import { tripLoads, tripProgress } from '../data/store'
-import { split } from '../data/pricing'
 import { inr } from '../lib'
 
-const COLORS = ['#1d5a44', '#f2b705', '#c2255c', '#7a1238', '#2f8a64', '#24598e']
 
 export function StatusPill({ status }: { status: string }) {
   const m: Record<string, [string, string]> = {
@@ -16,11 +14,16 @@ export function StatusPill({ status }: { status: string }) {
   return <span className={'pill dotted ' + c}>{t}</span>
 }
 
-export function RouteMap({ trip, highlight }: { trip: Trip; highlight?: string }) {
+// `only` = the farmer's own load: the map then shows just their pickup and the mandi (other shippers stay private)
+export function RouteMap({ trip, highlight, only }: { trip: Trip; highlight?: string; only?: Load }) {
   const loads = tripLoads(trip).filter((l) => l.status !== 'cancelled')
-  const stops = [...new Set(loads.map((l) => l.from))]
+  const stops = only ? [only.from] : [...new Set(loads.map((l) => l.from))]
   const pts = [...stops, trip.to].map((p) => POS[p] ?? [0, 0])
-  const prog = tripProgress(trip)
+  const raw = tripProgress(trip)
+  const prog = !only ? raw
+    : only.status === 'delivered' ? 1
+    : only.status === 'in_transit' ? Math.min(0.97, 0.1 + ((raw - 0.5) / 0.5) * 0.9)
+    : only.status === 'picked' ? 0.05 : 0
   // tempo position along the polyline
   const segs = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]))
   const total = segs.reduce((a, b) => a + b, 0) || 1
@@ -30,9 +33,8 @@ export function RouteMap({ trip, highlight }: { trip: Trip; highlight?: string }
     d -= segs[i]; pos = pts[i + 1]
   }
   const showTempo = ['accepted', 'picking', 'in_transit', 'delivered'].includes(trip.status)
-  const ret = trip.returnLoad && trip.returnLoad.status !== 'offered' ? trip.returnLoad : undefined
   // fit the view to this route
-  const all = [...pts, ...(ret ? [POS[ret.to]] : [])]
+  const all = pts
   const xs = all.map((p) => p[0]), ys = all.map((p) => p[1])
   const pad = 46
   let w = Math.max(...xs) - Math.min(...xs) + pad * 2, h = Math.max(...ys) - Math.min(...ys) + pad * 2
@@ -44,7 +46,6 @@ export function RouteMap({ trip, highlight }: { trip: Trip; highlight?: string }
   return (
     <svg className="map" viewBox={vb} role="img" aria-label="Route map">
       {Object.entries(POS).map(([n, [x, y]]) => <circle key={n} cx={x} cy={y} r={3 * k} fill="#cdbf9f" />)}
-      {ret && <polyline points={[POS[ret.from], POS[ret.to]].map((p) => p.join(',')).join(' ')} fill="none" stroke="#24598e" strokeWidth={3 * k} strokeDasharray={`${7 * k} ${6 * k}`} />}
       <polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" stroke="#1d5a44" strokeWidth={5 * k} strokeLinecap="round" strokeLinejoin="round" opacity=".9" />
       {stops.map((s, i) => {
         const [x, y] = POS[s]
@@ -53,7 +54,7 @@ export function RouteMap({ trip, highlight }: { trip: Trip; highlight?: string }
           <g key={s}>
             <path d={`M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}Z`} fill={s === highlight ? '#c2255c' : '#f2b705'} stroke="#fff" strokeWidth={2 * k} />
             <text x={x} y={y - 16 * k} textAnchor="middle" fontSize={15 * k} fontWeight="700" fill="#1a1612" stroke="#efe6d2" strokeWidth={4 * k} paintOrder="stroke">{s}</text>
-            <text x={x} y={y + 4 * k} textAnchor="middle" fontSize={10 * k} fontWeight="800" fill="#1a1612">{i + 1}</text>
+            {!only && <text x={x} y={y + 4 * k} textAnchor="middle" fontSize={10 * k} fontWeight="800" fill="#1a1612">{i + 1}</text>}
           </g>
         )
       })}
@@ -61,7 +62,6 @@ export function RouteMap({ trip, highlight }: { trip: Trip; highlight?: string }
         <rect x={POS[trip.to][0] - 11 * k} y={POS[trip.to][1] - 11 * k} width={22 * k} height={22 * k} rx={4 * k} fill="#0f3b2e" />
         <text x={POS[trip.to][0]} y={POS[trip.to][1] + 30 * k} textAnchor="middle" fontSize={15 * k} fontWeight="800" fill="#0f3b2e" stroke="#efe6d2" strokeWidth={4 * k} paintOrder="stroke">{trip.to}</text>
       </g>
-      {ret && <text x={POS[ret.to][0]} y={POS[ret.to][1] + 24 * k} textAnchor="middle" fontSize={13 * k} fontWeight="700" fill="#24598e">Return · {ret.to}</text>}
       {showTempo && (
         <g transform={`translate(${pos[0]},${pos[1]}) scale(${k})`}>
           <circle r="18" fill="#c2255c" opacity=".18"><animate attributeName="r" values="14;24;14" dur="1.8s" repeatCount="indefinite" /></circle>
@@ -78,24 +78,24 @@ export function RouteMap({ trip, highlight }: { trip: Trip; highlight?: string }
   )
 }
 
-export function PriceSplit({ trip, youId }: { trip: Trip; youId?: string }) {
+// The farmer's own price breakdown. Other shippers on the trip stay private: no names, villages, weights or charges.
+export function PriceSplit({ trip, you }: { trip: Trip; you: Load }) {
   const loads = tripLoads(trip).filter((l) => l.status !== 'cancelled')
-  const shares = split(loads.map((l) => ({ from: l.from, kg: l.kg })), trip.to, trip.fare)
-  const total = shares.reduce((a, b) => a + b, 0) || 1
+  const w = loads.map((l) => l.kg * km(l.from, trip.to))
+  const total = w.reduce((a, b) => a + b, 0) || 1
+  const mine = you.kg * km(you.from, trip.to)
+  const pct = Math.round((mine / total) * 100)
+  const share = Math.round((trip.fare * mine) / total)
+  const others = loads.length - 1
   return (
     <div>
-      <div className="kv"><span>Full trip ({trip.km} km, {trip.vehicleType})</span><b>{inr(trip.fare)}</b></div>
-      <div className="splitbar">{shares.map((s, i) => <div key={i} style={{ width: (s / total) * 100 + '%', background: COLORS[i % COLORS.length] }} />)}</div>
-      {loads.map((l, i) => {
-        const shown = l.id === youId ? Math.min(l.quoted, shares[i]) : shares[i]
-        return (
-          <div key={l.id} className={'sl' + (l.id === youId ? ' you' : '')}>
-            <span><span className="d" style={{ background: COLORS[i % COLORS.length] }} />{l.id === youId ? 'You' : l.farmerName} · {l.kg} kg · {km(l.from, trip.to)} km</span>
-            <span>{inr(shown)}</span>
-          </div>
-        )
-      })}
-      <div className="formula">Each share = trip fare × (your kg × your km) ÷ (everyone's kg × km). Every shipper on this trip sees this same breakdown. No hidden charges.</div>
+      <div className="kv"><span>Full tempo fare ({trip.km} km, {trip.vehicleType})</span><b>{inr(trip.fare)}</b></div>
+      <div className="kv"><span>Your load</span><b>{you.kg} kg × {km(you.from, trip.to)} km</b></div>
+      <div className="kv"><span>Your part of the trip</span><b>{pct}%</b></div>
+      <div className="splitbar"><div style={{ width: pct + '%', background: '#1d5a44' }} /><div style={{ width: 100 - pct + '%', background: '#e2d6bc' }} /></div>
+      <div className="kv"><span><b>Your share ({pct}% of {inr(trip.fare)})</b></span><b>{inr(Math.min(you.quoted, share))}</b></div>
+      {others > 0 && <div className="small muted mt8">Shared with {others} other shipper{others > 1 ? 's' : ''}. Their details are private, and yours are private to them.</div>}
+      <div className="formula">Everyone's share is worked out the same way: trip fare × (your kg × your km) ÷ (all kg × km on the trip). Your locked price never goes up.</div>
     </div>
   )
 }

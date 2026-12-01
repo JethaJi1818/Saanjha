@@ -1,18 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
+import { Loc } from '../../components/Loc'
 import { Navigate, useParams } from 'react-router-dom'
 import { Screen } from '../../components/Shell'
 import { me, messagesFor, sendMessage, tripById, tripLoads, useStore } from '../../data/store'
 import { time } from '../../lib'
 import { startCall, toast } from '../../ui'
 import { Lock, Mic, Phone, Send, Square } from '../../components/Icons'
+import { useLang } from '../../i18n'
+import { line } from '../../voice/lines'
 
-const QUICK = ['मैं रास्ते में हूँ', 'माल तैयार है', '10 मिनट में पहुँच रहा हूँ', 'Please call me']
+const QUICK = {
+  hi: ['मैं रास्ते में हूँ', 'माल तैयार है', '10 मिनट में पहुँच रहा हूँ', 'कृपया फ़ोन करें'],
+  pa: ['ਮੈਂ ਰਸਤੇ ਵਿੱਚ ਹਾਂ', 'ਮਾਲ ਤਿਆਰ ਹੈ', '10 ਮਿੰਟ ਵਿੱਚ ਪਹੁੰਚ ਰਿਹਾ ਹਾਂ', 'ਕਿਰਪਾ ਕਰਕੇ ਫ਼ੋਨ ਕਰੋ'],
+  en: ['I am on the way', 'Goods are ready', 'Reaching in 10 minutes', 'Please call me'],
+}
 
 export default function Chat() {
   useStore()
   const { tripId } = useParams()
   const u = me()!
   const t = tripById(tripId)
+  const lang = useLang()
   const [text, setText] = useState('')
   const [rec, setRec] = useState(false)
   const [secs, setSecs] = useState(0)
@@ -59,10 +67,10 @@ export default function Chat() {
     <Screen title="Chat" back nav={false} fab={false}>
       <div className="card" style={{ borderRadius: 0, borderLeft: 0, borderRight: 0, display: 'flex', alignItems: 'center', gap: 10 }}>
         <div className="grow"><b>{other}</b><div className="tiny muted"><Lock size={12} className="i" /> Numbers stay private · voice notes & text</div></div>
-        <button className="round" onClick={() => startCall({ name: u.role === 'farmer' ? t.driverName ?? 'Driver' : 'Farmer', sub: 'Saanjha call', lines: [u.role === 'farmer' ? 'हाँ जी, बोलिए, मैं रास्ते में हूँ।' : 'हाँ जी, माल तैयार है।'] })} aria-label="Call"><Phone size={20} /></button>
+        <button className="round" onClick={() => startCall({ name: u.role === 'farmer' ? t.driverName ?? 'Driver' : 'Farmer', sub: 'Saanjha call', lines: [line(u.role === 'farmer' ? 'driverOnWay' : 'farmerAnswers', lang)], lang })} aria-label="Call"><Phone size={20} /></button>
       </div>
       <div className="chat">
-        {msgs.length === 0 && <div className="empty small">Say hello, or hold the mic to send a voice note.<br /><span className="hi">बोलकर वॉइस नोट भेजें</span></div>}
+        {msgs.length === 0 && <div className="empty small">Say hello, or hold the mic to send a voice note.<br /><span className="hi"><Loc hi="बोलकर वॉइस नोट भेजें" pa="ਬੋਲ ਕੇ ਵੌਇਸ ਨੋਟ ਭੇਜੋ" /></span></div>}
         {msgs.map((m) => (
           <div key={m.id} className={'bub ' + (m.fromId === u.id ? 'mine' : 'them')}>
             {m.fromId !== u.id && <div className="tiny" style={{ fontWeight: 800 }}>{m.fromName}</div>}
@@ -73,7 +81,7 @@ export default function Chat() {
         <div ref={end} />
       </div>
       <div className="composer" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
-        <div className="row" style={{ overflowX: 'auto', gap: 6 }}>{QUICK.map((q) => <button key={q} className="chip" style={{ minHeight: 36, fontSize: 13, flexShrink: 0 }} onClick={() => send(q)}>{q}</button>)}</div>
+        <div className="row" style={{ overflowX: 'auto', gap: 6 }}>{QUICK[lang].map((q) => <button key={q} className="chip" style={{ minHeight: 36, fontSize: 13, flexShrink: 0 }} onClick={() => send(q)}>{q}</button>)}</div>
         <div className="row">
           {rec ? <div className="grow input" style={{ display: 'flex', alignItems: 'center', color: 'var(--bad)', fontWeight: 800 }}>● Recording {secs}s… tap ■ to send</div>
             : <input className="input grow" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="Message…" />}

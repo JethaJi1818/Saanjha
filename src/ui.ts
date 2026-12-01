@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-export interface CallInfo { name: string; sub: string; lines?: string[]; lang?: 'hi' | 'en' }
+export interface CallInfo { name: string; sub: string; lines?: string[]; lang?: 'hi' | 'pa' | 'en' }
 interface UI { saathi: boolean; call?: CallInfo; toast?: { text: string; id: number } }
 let ui: UI = { saathi: false }
 const ls = new Set<() => void>()

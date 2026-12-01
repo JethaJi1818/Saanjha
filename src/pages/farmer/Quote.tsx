@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Loc } from '../../components/Loc'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Shell'
 import { TopUpSheet } from '../../components/Money'
@@ -40,14 +41,14 @@ export default function Quote() {
           <div className="route">{d.from} <span className="ar">→</span> {d.to}</div>
           <div className="meta">{km(d.from, d.to)} km</div>
         </div>
-        <div className="sec">Wait longer, pay less <span className="hi" style={{ textTransform: 'none', letterSpacing: 0 }}>जितना इंतज़ार, उतना सस्ता</span></div>
+        <div className="sec">Wait longer, pay less <span className="hi" style={{ textTransform: 'none', letterSpacing: 0 }}><Loc hi="जितना इंतज़ार, उतना सस्ता" pa="ਜਿੰਨੀ ਉਡੀਕ, ਓਨਾ ਸਸਤਾ" /></span></div>
         <div className="stack">
           {qs.map((x) => (
             <button key={x.key} className={'quote' + (sel === x.key ? ' sel' : '')} onClick={() => setSel(x.key)}>
               {x.key === best?.key && <span className="best">BEST DEAL</span>}
               <span className="radio" />
               <span className="grow">
-                <b>{x.label}</b> <span className="hi small muted">{x.hi}</span>
+                <b>{x.label}</b> <span className="hi small muted"><Loc hi={x.hi} pa={x.pa} /></span>
                 <div className="small muted">{x.share ? `With ${x.neighbours} neighbour${x.neighbours > 1 ? 's' : ''} · ${dayLabel(x.day)}` : `Whole vehicle for you · ${dayLabel(0)}`}</div>
                 <div className="fillbar"><div style={{ width: Math.round(x.fill * 100) + '%' }} /></div>
                 <div className="tiny muted">Vehicle {Math.round(x.fill * 100)}% full</div>
@@ -70,7 +71,7 @@ export default function Quote() {
         {short > 0 ? (
           <button className="btn sun mt16" onClick={() => setTop(true)}>Add {inr(short)} to wallet first</button>
         ) : (
-          <button className="btn mt16" onClick={book}>Lock price & pay {inr(q.price)} <span className="hi small">बुक करें</span></button>
+          <button className="btn mt16" onClick={book}>Lock price & pay {inr(q.price)} <span className="hi small"><Loc hi="बुक करें" pa="ਬੁੱਕ ਕਰੋ" /></span></button>
         )}
       </div>
       <TopUpSheet open={top} onClose={() => setTop(false)} suggest={Math.ceil(short / 100) * 100} />

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Loc } from './Loc'
 import { Sheet } from './Shell'
 import { me, topUp, withdraw, wallet, updateMe } from '../data/store'
 import { inr } from '../lib'
@@ -15,7 +16,7 @@ export function TopUpSheet({ open, onClose, suggest }: { open: boolean; onClose:
   }
   return (
     <Sheet open={open} onClose={onClose}>
-      <h2>Add money <span className="hi muted" style={{ fontSize: 16 }}>पैसे जोड़ें</span></h2>
+      <h2>Add money <span className="hi muted" style={{ fontSize: 16 }}><Loc hi="पैसे जोड़ें" pa="ਪੈਸੇ ਜੋੜੋ" /></span></h2>
       <div className="chips mt12">{[500, 1000, 2000, 5000, ...(suggest && ![500, 1000, 2000, 5000].includes(suggest) ? [suggest] : [])].map((a) => <button key={a} className={'chip' + (amt === a ? ' sel' : '')} onClick={() => setAmt(a)}>{inr(a)}</button>)}</div>
       <div className="label">Or type an amount</div>
       <input className="input" inputMode="numeric" value={amt} onChange={(e) => setAmt(Number(e.target.value.replace(/\D/g, '')) || 0)} />
@@ -45,7 +46,7 @@ export function WithdrawSheet({ open, onClose }: { open: boolean; onClose: () =>
   }
   return (
     <Sheet open={open} onClose={onClose}>
-      <h2>Withdraw to UPI <span className="hi muted" style={{ fontSize: 16 }}>पैसे निकालें</span></h2>
+      <h2>Withdraw to UPI <span className="hi muted" style={{ fontSize: 16 }}><Loc hi="पैसे निकालें" pa="ਪੈਸੇ ਕਢਵਾਓ" /></span></h2>
       <p className="small muted mt8">Available: {inr(w.balance)}</p>
       <div className="label">Amount</div>
       <input className="input" inputMode="numeric" value={amt} onChange={(e) => setAmt(Number(e.target.value.replace(/\D/g, '')) || 0)} />

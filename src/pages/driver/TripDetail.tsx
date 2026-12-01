@@ -2,16 +2,17 @@ import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Screen, Sheet } from '../../components/Shell'
 import { RouteMap, StatusPill } from '../../components/Bits'
-import { cancelByDriver, deliver, me, messagesFor, pickUp, returnStep, tripById, tripLoads, useStore } from '../../data/store'
-import { Calendar, Check, CircleCheckBig, MessageCircle, Phone, RefreshCw, Store, Truck, CropIcon, CornerDownLeft } from '../../components/Icons'
+import { cancelByDriver, deliver, me, messagesFor, pickUp, tripById, tripLoads, useStore } from '../../data/store'
+import { Calendar, Check, CircleCheckBig, MessageCircle, Phone, RefreshCw, Store, Truck, CropIcon } from '../../components/Icons'
 import { dayLabel, inr } from '../../lib'
 import { startCall, toast } from '../../ui'
+import { useLang } from '../../i18n'
+import { line } from '../../voice/lines'
 
 export function ActiveTrip() {
   const s = useStore()
   const u = me()!
   const t = s.trips.find((x) => x.driverId === u.id && ['accepted', 'picking', 'in_transit'].includes(x.status))
-    ?? s.trips.find((x) => x.driverId === u.id && x.status === 'delivered' && x.returnLoad && x.returnLoad.status !== 'delivered')
   if (t) return <Navigate to={`/driver/trip/${t.id}`} replace />
   return (
     <Screen title="Current trip" back="/driver">
@@ -28,6 +29,7 @@ export default function TripDetail() {
   const nav = useNavigate()
   const u = me()!
   const t = tripById(id)
+  const lang = useLang()
   const [codes, setCodes] = useState<Record<string, string>>({})
   const [err, setErr] = useState('')
   const [cancel, setCancel] = useState(false)
@@ -40,10 +42,9 @@ export default function TripDetail() {
   }
   const loads = tripLoads(t).filter((l) => l.status !== 'cancelled')
   const real = loads.filter((l) => !l.seed && !l.byCall)
-  const r = t.returnLoad
   const msgs = messagesFor(t.id).length
   function callFarmer(name: string) {
-    startCall({ name, sub: 'Farmer', lines: ['हाँ जी, सत श्री अकाल। माल तैयार है, आप आ जाइए।'] })
+    startCall({ name, sub: 'Farmer', lines: [line('farmerAnswers', lang)], lang })
   }
   function doDeliver() {
     try { deliver(t!.id, codes); toast(`${inr(t!.fare)} added to your wallet`); setErr('') } catch (e: any) { setErr(e.message) }
@@ -51,7 +52,7 @@ export default function TripDetail() {
   return (
     <Screen title="Trip" back="/driver">
       <div className="page">
-        <div className="between"><StatusPill status={t.status} /><span className="big" style={{ fontSize: 24 }}>{inr(t.fare + (r ? r.pay : 0))}</span></div>
+        <div className="between"><StatusPill status={t.status} /><span className="big" style={{ fontSize: 24 }}>{inr(t.fare)}</span></div>
         <div className="meta mt8"><Calendar size={15} className="i" /> {dayLabel(t.day)} · {t.km} km · {t.vehicleType}</div>
         <div className="mt12"><RouteMap trip={t} /></div>
 
@@ -88,16 +89,6 @@ export default function TripDetail() {
           </div>
         )}
 
-        {r && (
-          <div className="card mt16" style={{ borderLeft: '6px solid #24598e' }}>
-            <div className="between"><b className="row" style={{ gap: 6 }}><CornerDownLeft size={18} /> Return load</b><b>{inr(r.pay)}</b></div>
-            <div className="meta mt8">{r.kg} kg {r.what} · {r.dealer}<br />{r.from} → {r.to}</div>
-            {t.status !== 'delivered' && <div className="small muted mt8">Starts after you deliver at {t.to}.</div>}
-            {t.status === 'delivered' && r.status === 'accepted' && <button className="btn mt12" onClick={() => { returnStep(t.id); toast('Return load on board') }}>Picked up return load</button>}
-            {t.status === 'delivered' && r.status === 'picked' && <button className="btn mt12" onClick={() => { returnStep(t.id); toast(`${inr(r.pay)} added. No empty ride home!`) }}>Delivered at {r.to} · get {inr(r.pay)}</button>}
-            {r.status === 'delivered' && <div className="save">Delivered. {inr(r.pay)} earned on the way home.</div>}
-          </div>
-        )}
 
         {t.status === 'delivered' && (
           <div className="card mt16 center"><div className="e good"><CircleCheckBig size={28} /></div><b>Trip complete. {inr(t.fare)} added to your wallet.</b><button className="btn light mt12" onClick={() => nav('/driver')}>Find next trip</button></div>

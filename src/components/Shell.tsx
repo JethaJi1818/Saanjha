@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { useStore, me, wallet } from '../data/store'
 import { inr } from '../lib'
 import { openSaathi } from '../ui'
+import { Loc } from './Loc'
 import { Bell, ClipboardList, House, MapIcon, Package, CirclePlus, TrendingUp, User, Wallet } from './Icons'
 import { ChevronLeft } from 'lucide-react'
 
@@ -35,8 +36,9 @@ export function Top({ title, back }: { title?: string; back?: boolean | string }
       {back ? (
         <button className="back" onClick={() => (typeof back === 'string' ? nav(back) : nav(-1))} aria-label="Back"><ChevronLeft size={24} strokeWidth={2.4} />{title}</button>
       ) : (
-        <div className="brand"><Mark />saanjha<i>.</i></div>
+        <div className="brand"><Mark />saanjha</div>
       )}
+      {u.role === 'driver' && !back && <NavLink to="/driver" className={'status-chip ' + (u.online !== false ? 'on' : 'off')}>{u.online !== false ? 'Online' : 'Offline'}</NavLink>}
       <div className="sp" />
       <NavLink to="/wallet" className="walletchip" aria-label="Wallet"><Wallet size={17} strokeWidth={2.4} />{inr(w.balance)}</NavLink>
       <NavLink to="/notices" className="iconbtn" aria-label="Notifications"><Bell size={21} />{unread > 0 && <span className="dot">{unread}</span>}</NavLink>
@@ -53,7 +55,7 @@ export function Nav() {
   return (
     <nav className="nav">
       {items.map(([to, Ic, l]) => to === '' ? (
-        <button key="mic" className="navmic" onClick={openSaathi} aria-label="Talk to Saathi"><span className="m"><MicIcon size={28} color="#1a1612" /></span><span className="hi">बोलें · Speak</span></button>
+        <button key="mic" className="navmic" onClick={openSaathi} aria-label="Talk to Saathi"><span className="m"><MicIcon size={28} color="#1a1612" /></span><span className="hi"><Loc hi="बोलें" pa="ਬੋਲੋ" /> · Speak</span></button>
       ) : (
         <NavLink key={to} to={to} end className={({ isActive }) => (isActive ? 'on' : '')}><span className="ic"><Ic size={22} /></span>{l}</NavLink>
       ))}

@@ -1,11 +1,11 @@
 import type { SVGProps } from 'react'
-import { Wheat, Sprout, Carrot, Package, FlaskConical, type LucideProps } from 'lucide-react'
+import { Wheat, Sprout, Carrot, Package, FlaskConical, LeafyGreen, Bean, Salad, type LucideProps } from 'lucide-react'
 export {
   Wheat, Sprout, Carrot, Package, FlaskConical, Wallet, Bell, Phone, PhoneOff, MessageCircle, Mic, MicOff, House, Plus, User, Map as MapIcon,
   TrendingUp, CircleHelp, Lock, ShieldCheck, Check, X, ArrowRight, RefreshCw, Undo2, Landmark, Search, Pencil, Calendar, MapPin, Fuel, Store,
   Star, Repeat, Volume2, Keyboard, Play, Send, Square, Info, TriangleAlert, Banknote, Smartphone, Clock, Route, ChevronRight, LogOut, RotateCcw,
   CircleCheckBig, Handshake, PartyPopper, Truck, Tractor, Headphones, ClipboardList, MessageSquareText, BellRing, Moon, ArrowLeftRight, CornerDownLeft,
-  CirclePlus, Scale, PhoneCall, Hash,
+  CirclePlus, Scale, PhoneCall, Hash, Power, ChevronDown, Salad as SaladIcon,
 } from 'lucide-react'
 
 // Lucide has no potato; a simple matching line icon
@@ -19,10 +19,12 @@ export function Potato({ size = 24, strokeWidth = 2, color = 'currentColor', ...
 }
 
 const CROP_ICON: Record<string, (p: LucideProps) => JSX.Element> = {
-  Wheat: (p) => <Wheat {...p} />, Paddy: (p) => <Sprout {...p} />, Potato: (p) => <Potato {...p} />,
-  Vegetables: (p) => <Carrot {...p} />, Fertiliser: (p) => <FlaskConical {...p} />, Other: (p) => <Package {...p} />,
+  Wheat: (p) => <Wheat {...p} />, Maize: (p) => <Wheat {...p} />, Paddy: (p) => <Sprout {...p} />, Potato: (p) => <Potato {...p} />,
+  Spinach: (p) => <LeafyGreen {...p} />, 'Mustard greens': (p) => <LeafyGreen {...p} />, Cabbage: (p) => <LeafyGreen {...p} />,
+  Peas: (p) => <Bean {...p} />, Vegetables: (p) => <Salad {...p} />, Fertiliser: (p) => <FlaskConical {...p} />, Other: (p) => <Package {...p} />,
 }
+const VEG = ['Onion', 'Tomato', 'Cauliflower', 'Brinjal', 'Okra', 'Carrot', 'Radish', 'Bottle gourd', 'Bitter gourd', 'Pumpkin', 'Cucumber', 'Capsicum', 'Green chilli', 'Garlic', 'Ginger']
 export function CropIcon({ crop, size = 16, ...p }: { crop: string } & LucideProps) {
-  const C = CROP_ICON[crop] ?? CROP_ICON.Other
+  const C = CROP_ICON[crop] ?? (VEG.includes(crop) ? (q: LucideProps) => <Carrot {...q} /> : CROP_ICON.Other)
   return <C size={size} className="i" {...p} />
 }

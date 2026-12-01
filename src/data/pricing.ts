@@ -47,21 +47,22 @@ export function poolFor(load: { kg: number; from: string; to: string }, day: num
   return { vehicle, cap, ...best, myShare: best.shares[0] }
 }
 
-export interface Quote { key: string; day: number; share: boolean; price: number; neighbours: number; fill: number; label: string; hi: string }
+export interface Quote { key: string; day: number; share: boolean; price: number; neighbours: number; fill: number; label: string; hi: string; pa: string }
 
 export function quotes(input: { kg: number; from: string; to: string; perishable: boolean }, waiting: Load[]): Quote[] {
   const solo = soloFare(input.kg, input.from, input.to)
-  const out: Quote[] = [{ key: 'alone', day: 0, share: false, price: solo, neighbours: 0, fill: input.kg / VEHICLES[vehicleFor(input.kg)].cap, label: 'Alone, today', hi: 'अकेले, आज' }]
+  const out: Quote[] = [{ key: 'alone', day: 0, share: false, price: solo, neighbours: 0, fill: input.kg / VEHICLES[vehicleFor(input.kg)].cap, label: 'Alone, today', hi: 'अकेले, आज', pa: 'ਇਕੱਲੇ, ਅੱਜ' }]
   const days = input.perishable ? [0, 1] : [0, 1, 2]
   const names = ['Shared, today', 'Shared, tomorrow', 'Shared, day after']
   const his = ['शेयर, आज', 'शेयर, कल', 'शेयर, परसों']
+  const pas = ['ਸਾਂਝੀ, ਅੱਜ', 'ਸਾਂਝੀ, ਕੱਲ੍ਹ', 'ਸਾਂਝੀ, ਪਰਸੋਂ']
   for (const d of days) {
     const p = poolFor(input, d, waiting)
     if (p.chosen.length === 0) continue
     // waiting longer must always be cheaper; skip options that aren't
     const prev = out.filter((q) => q.share).map((q) => q.price)
     if (prev.length && p.myShare >= Math.min(...prev)) continue
-    out.push({ key: 'share' + d, day: d, share: true, price: p.myShare, neighbours: p.chosen.length, fill: p.total / p.cap, label: names[d], hi: his[d] })
+    out.push({ key: 'share' + d, day: d, share: true, price: p.myShare, neighbours: p.chosen.length, fill: p.total / p.cap, label: names[d], hi: his[d], pa: pas[d] })
   }
   return out
 }

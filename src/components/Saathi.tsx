@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { closeSaathi, startCall, useUI } from '../ui'
-import { me, setSetting, useStore } from '../data/store'
+import { me, useStore } from '../data/store'
 import { driverAgent, farmerAgent, type Agent, type Reply } from '../voice/agents'
 import { canListen, listen, speak, stopSpeaking, type Listener } from '../voice/speech'
 import { MicIcon } from './Shell'
 import { Check, Keyboard, Play, Send, X } from './Icons'
+import { LangSwitch } from './LangSwitch'
+import { line } from '../voice/lines'
 
 type Msg = { who: 'ai' | 'me' | 'sys'; text: string }
 
@@ -18,7 +20,8 @@ export function Saathi() {
 function SaathiBox() {
   const s = useStore()
   const nav = useNavigate()
-  const lang = s.settings.voiceLang
+  const lang = s.settings.lang
+  const T3 = (hi: string, en: string, pa: string) => (lang === 'hi' ? hi : lang === 'pa' ? pa : en)
   const [log, setLog] = useState<Msg[]>([])
   const [chips, setChips] = useState<string[]>([])
   const [slots, setSlots] = useState<Reply['slots']>()
@@ -40,7 +43,7 @@ function SaathiBox() {
     const u = me()!
     agent.current = u.role === 'farmer' ? farmerAgent(lang) : driverAgent(lang)
     demo.current = playDemo ? [...agent.current.demo[lang]] : null
-    setLog(playDemo ? [{ who: 'sys', text: lang === 'hi' ? 'डेमो बातचीत' : 'Demo conversation' }] : [])
+    setLog(playDemo ? [{ who: 'sys', text: T3('डेमो बातचीत', 'Demo conversation', 'ਡੈਮੋ ਗੱਲਬਾਤ') }] : [])
     respond(agent.current.start())
   }
   function respond(r: Reply) {
@@ -48,7 +51,7 @@ function SaathiBox() {
     setChips(r.chips ?? [])
     if (r.slots) setSlots(r.slots)
     if (r.nav) setTimeout(() => nav(r.nav!), 300)
-    if (r.call === 'helpline') setTimeout(() => { closeSaathi(); startCall({ name: 'Saanjha Helpline', sub: 'Support · Hindi / Punjabi', lines: [lang === 'hi' ? 'सत श्री अकाल, सांझा हेल्पलाइन से हरप्रीत बोल रही हूँ। बताइए, मैं आपकी क्या मदद करूँ?' : 'Sat Sri Akal, this is Harpreet from the Saanjha helpline. How can I help you?'], lang }) }, 1800)
+    if (r.call === 'helpline') setTimeout(() => { closeSaathi(); startCall({ name: 'Saanjha Helpline', sub: 'Support · Hindi / Punjabi', lines: [line('helpline', lang)], lang }) }, 1800)
     setState('speak')
     speak(r.say, lang, () => {
       if (!alive.current) return
@@ -56,7 +59,7 @@ function SaathiBox() {
       if (demo.current) {
         const line = demo.current.shift()
         if (line) setTimeout(() => user(line), 900)
-        else { demo.current = null; setLog((l) => [...l, { who: 'sys', text: lang === 'hi' ? '— डेमो खत्म —' : '— end of demo —' }]) }
+        else { demo.current = null; setLog((l) => [...l, { who: 'sys', text: T3('— डेमो खत्म —', '— end of demo —', '— ਡੈਮੋ ਖ਼ਤਮ —') }]) }
       } else if (canListen && !typing) startListening()
     })
   }
@@ -83,18 +86,15 @@ function SaathiBox() {
     if (!canListen) { setTyping(true); return }
     startListening()
   }
-  const status = { idle: lang === 'hi' ? 'बोलने के लिए दबाएँ' : 'Tap to speak', listen: lang === 'hi' ? 'सुन रहा हूँ…' : 'Listening…', speak: lang === 'hi' ? 'बोल रहा हूँ… (दबाकर रोकें)' : 'Speaking… (tap to interrupt)' }[state]
+  const status = { idle: T3('बोलने के लिए दबाएँ', 'Tap to speak', 'ਬੋਲਣ ਲਈ ਦਬਾਓ'), listen: T3('सुन रहा हूँ…', 'Listening…', 'ਸੁਣ ਰਿਹਾ ਹਾਂ…'), speak: T3('बोल रहा हूँ… (दबाकर रोकें)', 'Speaking… (tap to interrupt)', 'ਬੋਲ ਰਿਹਾ ਹਾਂ… (ਦਬਾ ਕੇ ਰੋਕੋ)') }[state]
 
   return (
     <div className="sa" onClick={(e) => e.target === e.currentTarget && closeSaathi()}>
       <div className="box">
         <div className="hd">
           <div className="av"><MicIcon size={20} /></div>
-          <div><b>Saanjha Saathi</b><div className="tiny muted">{lang === 'hi' ? 'बोलकर सब काम करें' : 'Do everything by voice'}</div></div>
-          <div className="lang">
-            <button className={lang === 'hi' ? 'on' : ''} onClick={() => setSetting('voiceLang', 'hi')}>हिंदी</button>
-            <button className={lang === 'en' ? 'on' : ''} onClick={() => setSetting('voiceLang', 'en')}>EN</button>
-          </div>
+          <div><b>Saanjha Saathi</b><div className="tiny muted">{T3('बोलकर सब काम करें', 'Do everything by voice', 'ਬੋਲ ਕੇ ਸਾਰਾ ਕੰਮ ਕਰੋ')}</div></div>
+          <LangSwitch compact className="lang" />
           <button className="iconbtn" style={{ background: '#f3ecdc' }} onClick={closeSaathi} aria-label="Close"><X size={20} /></button>
         </div>
         {slots && me()?.role === 'farmer' && (
@@ -107,7 +107,7 @@ function SaathiBox() {
         <div className="sug">{chips.map((c) => <button key={c} onClick={() => user(c)}>{c}</button>)}</div>
         {typing && (
           <form className="typer" onSubmit={(e) => { e.preventDefault(); if (text.trim()) { user(text.trim()); setText('') } }}>
-            <input className="input" style={{ minHeight: 48, fontSize: 16 }} value={text} onChange={(e) => setText(e.target.value)} placeholder={lang === 'hi' ? 'यहाँ लिखें…' : 'Type here…'} />
+            <input className="input" style={{ minHeight: 48, fontSize: 16 }} value={text} onChange={(e) => setText(e.target.value)} placeholder={T3('यहाँ लिखें…', 'Type here…', 'ਇੱਥੇ ਲਿਖੋ…')} />
             <button className="round" type="submit" aria-label="Send"><Send size={20} /></button>
           </form>
         )}
@@ -115,7 +115,7 @@ function SaathiBox() {
           <button className="side" onClick={() => setTyping((x) => !x)} title="Type instead" aria-label="Type instead"><Keyboard size={20} /></button>
           <div>
             <button className={'mic ' + (state === 'listen' ? 'listen' : state === 'speak' ? 'speak' : '')} onClick={micTap} aria-label="Speak"><MicIcon size={34} /></button>
-            <div className="stat">{canListen ? status : lang === 'hi' ? 'इस ब्राउज़र में माइक नहीं: नीचे बटन या लिखें' : 'Mic not supported here: tap a reply or type'}</div>
+            <div className="stat">{canListen ? status : T3('इस ब्राउज़र में माइक नहीं: नीचे बटन दबाएँ या लिखें', 'Mic not supported here: tap a reply or type', 'ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਮਾਈਕ ਨਹੀਂ: ਹੇਠਾਂ ਬਟਨ ਦਬਾਓ ਜਾਂ ਲਿਖੋ')}</div>
           </div>
           <button className="side" onClick={() => begin(true)} title="Play a demo conversation" aria-label="Play demo"><Play size={18} /></button>
         </div>

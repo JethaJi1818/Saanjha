@@ -1,10 +1,13 @@
 import { Link, useNavigate } from 'react-router-dom'
+import { Loc } from '../../components/Loc'
 import { Screen, MicIcon } from '../../components/Shell'
 import { StatusPill } from '../../components/Bits'
 import { me, tripById, tripLoads, useStore, wallet } from '../../data/store'
 import { CircleCheckBig, CircleHelp, CropIcon, Handshake, Headphones, Info, Lock, Package, Pencil, TriangleAlert, Truck, Wallet, Wheat, PartyPopper } from '../../components/Icons'
 import { dayLabel, inr, ago } from '../../lib'
 import { openSaathi, startCall } from '../../ui'
+import { useLang } from '../../i18n'
+import { line } from '../../voice/lines'
 
 export default function FarmerHome() {
   const s = useStore()
@@ -15,6 +18,7 @@ export default function FarmerHome() {
   const saved = mine.filter((l) => l.status === 'delivered').reduce((a, l) => a + Math.max(0, l.soloFare - l.quoted), 0)
   const alert = s.notices.find((n) => n.userId === u.id && n.tone === 'warn' && !n.read)
   const w = wallet(u.id)
+  const lang = useLang()
   return (
     <Screen>
       <div className="page" style={{ paddingBottom: 0 }}>
@@ -33,9 +37,9 @@ export default function FarmerHome() {
       <div className="page lift">
         <button className="miccta" onClick={openSaathi}>
           <span className="m"><MicIcon size={32} color="#f2b705" /></span>
-          <span><b className="hi">बोलकर लोड भेजें</b><b style={{ fontSize: 17, marginTop: 2 }}>Speak to send a load</b><span className="hi">“4 क्विंटल गेहूं, खेड़ी से खन्ना, कल”</span></span>
+          <span><b className="hi"><Loc hi="बोलकर लोड भेजें" pa="ਬੋਲ ਕੇ ਲੋਡ ਭੇਜੋ" /></b><b style={{ fontSize: 17, marginTop: 2 }}>Speak to send a load</b><span className="hi"><Loc hi="“4 क्विंटल गेहूं, खेड़ी से खन्ना, कल”" pa="“4 ਕੁਇੰਟਲ ਕਣਕ, ਖੇੜੀ ਤੋਂ ਖੰਨਾ, ਕੱਲ੍ਹ”" /></span></span>
         </button>
-        <button className="btn ghost mt12" onClick={() => nav('/farmer/post')}><Pencil size={18} /> Or fill a simple form <span className="hi small">फ़ॉर्म भरें</span></button>
+        <button className="btn ghost mt12" onClick={() => nav('/farmer/post')}><Pencil size={18} /> Or fill a simple form <span className="hi small"><Loc hi="फ़ॉर्म भरें" pa="ਫ਼ਾਰਮ ਭਰੋ" /></span></button>
 
         {alert && (
           <Link to={alert.link ?? '/notices'} className="card mt16" style={{ display: 'block', background: '#fff6e2', borderColor: '#f1d9a3' }}>
@@ -65,7 +69,7 @@ export default function FarmerHome() {
         <div className="tiles">
           <Link to="/farmer/loads" className="tile t-green"><span className="ic"><Package size={22} /></span><b>My loads</b><span>Track and see history</span></Link>
           <Link to="/wallet" className="tile t-sun"><span className="ic"><Wallet size={22} /></span><b>{inr(w.balance)}</b><span>Wallet · {inr(w.held)} held safely</span></Link>
-          <button className="tile t-pink" onClick={() => startCall({ name: 'Saanjha Helpline', sub: 'Support · Hindi / Punjabi', lines: ['सत श्री अकाल, सांझा हेल्पलाइन से हरप्रीत बोल रही हूँ। बताइए, मैं आपकी क्या मदद करूँ?'] })}><span className="ic"><Headphones size={22} /></span><b>Talk to a person</b><span>Free helpline call</span></button>
+          <button className="tile t-pink" onClick={() => startCall({ name: 'Saanjha Helpline', sub: 'Support · Hindi / Punjabi', lines: [line('helpline', lang)], lang })}><span className="ic"><Headphones size={22} /></span><b>Talk to a person</b><span>Free helpline call</span></button>
           <Link to="/help" className="tile t-blue"><span className="ic"><CircleHelp size={22} /></span><b>How it works</b><span>Prices, safety, payments</span></Link>
         </div>
 

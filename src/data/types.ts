@@ -1,4 +1,5 @@
 export type Role = 'farmer' | 'driver'
+export type Lang = 'hi' | 'pa' | 'en'
 
 export interface Vehicle { type: VehicleType; number: string }
 export type VehicleType = 'Tata Ace' | 'Mahindra Pickup' | 'Tractor trolley'
@@ -41,17 +42,6 @@ export interface Load {
 
 export type TripStatus = 'open' | 'accepted' | 'picking' | 'in_transit' | 'delivered' | 'cancelled'
 
-export interface ReturnLoad {
-  id: string
-  from: string // mandi
-  to: string // village
-  kg: number
-  what: string
-  dealer: string
-  pay: number
-  status: 'offered' | 'accepted' | 'picked' | 'delivered'
-}
-
 export interface Trip {
   id: string
   loadIds: string[]
@@ -67,7 +57,6 @@ export interface Trip {
   simulated?: boolean
   acceptedAt?: number
   pickedLoadIds: string[]
-  returnLoad?: ReturnLoad
   skippedBy: string[]
   history: { status: TripStatus; at: number; note?: string }[]
   rematchedFrom?: string
@@ -118,5 +107,5 @@ export interface State {
   messages: Message[]
   notices: Notice[]
   pastTrips: Record<string, PastTrip[]>
-  settings: { autoMatch: boolean; voiceLang: 'hi' | 'en' }
+  settings: { autoMatch: boolean; lang: Lang }
 }

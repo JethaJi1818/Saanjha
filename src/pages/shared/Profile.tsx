@@ -5,6 +5,7 @@ import { logout, me, resetDemo, setSetting, updateMe, useStore } from '../../dat
 import { VILLAGES } from '../../data/geo'
 import type { VehicleType } from '../../data/types'
 import { toast } from '../../ui'
+import { LangSwitch } from '../../components/LangSwitch'
 import { Bell, ChevronRight, CircleHelp, LogOut, Pencil, RotateCcw, Wallet } from '../../components/Icons'
 
 export default function Profile() {
@@ -32,9 +33,9 @@ export default function Profile() {
         </div>
         <button className="btn light mt12" onClick={() => setEdit(true)}><Pencil size={18} /> Edit details</button>
 
-        <div className="sec">Saathi voice language</div>
-        <div className="seg"><button className={s.settings.voiceLang === 'hi' ? 'on' : ''} onClick={() => setSetting('voiceLang', 'hi')}>हिंदी</button><button className={s.settings.voiceLang === 'en' ? 'on' : ''} onClick={() => setSetting('voiceLang', 'en')}>English</button></div>
-        <p className="tiny muted mt8">Punjabi voice is coming next.</p>
+        <div className="sec">Language · ਭਾਸ਼ਾ · भाषा</div>
+        <LangSwitch />
+        <p className="tiny muted mt8">Changes Saathi's voice and the helper text shown beside English.</p>
 
         <div className="sec">Help</div>
         <Link to="/help" className="li"><span className="ic"><CircleHelp size={20} /></span><span className="grow"><b>Help & how it works</b></span><ChevronRight size={20} className="muted" /></Link>
