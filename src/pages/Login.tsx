@@ -8,6 +8,7 @@ import { Mark } from '../components/Shell'
 import { LangSwitch } from '../components/LangSwitch'
 import { ChevronRight, MessageSquareText, Smartphone, Sprout, Truck } from '../components/Icons'
 import { ChevronLeft } from 'lucide-react'
+import { ThemeToggle } from '../components/ThemeToggle'
 
 export default function Login() {
   const nav = useNavigate()
@@ -45,6 +46,7 @@ export default function Login() {
     <div className="app nonav">
       <div className="login">
         <div className="loginhead">
+          <ThemeToggle />
           <div className="row" style={{ gap: 10 }}><Mark size={34} /><span className="tiny" style={{ letterSpacing: 2, textTransform: 'uppercase', fontWeight: 700, color: '#cfe0d5' }}>Shared rural freight</span></div>
           <div className="logo mt24">saanjha</div>
           <div className="tag">When neighbours share a tempo, everyone pays less.</div>
@@ -86,7 +88,7 @@ export default function Login() {
 
         {step === 'otp' && (
           <div className="mt24">
-            <div className="card" style={{ background: '#fffaf0', color: 'var(--ink)' }}><MessageSquareText size={16} className="i" /> <b>SMS (demo):</b> Your Saanjha code is <b style={{ fontSize: 20, letterSpacing: 3 }}>{sent}</b></div>
+            <div className="card" style={{ color: 'var(--ink)' }}><MessageSquareText size={16} className="i" /> <b>SMS (demo):</b> Your Saanjha code is <b style={{ fontSize: 20, letterSpacing: 3 }}>{sent}</b></div>
             <div className="label">Enter the 4-digit code <span className="hi"><Loc hi="कोड डालें" pa="ਕੋਡ ਭਰੋ" /></span></div>
             <input className="input" inputMode="numeric" autoFocus maxLength={4} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))} style={{ letterSpacing: 12, fontSize: 28, textAlign: 'center' }} />
             {err && <div className="err mt12">{err}</div>}

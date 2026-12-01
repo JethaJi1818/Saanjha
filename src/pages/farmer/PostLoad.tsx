@@ -28,7 +28,7 @@ export default function PostLoad() {
   return (
     <Screen title="Send a load" back="/farmer">
       <div className="page">
-        <button className="card row" style={{ width: '100%', textAlign: 'left', background: '#fff6e2', borderColor: '#f1d9a3' }} onClick={openSaathi}>
+        <button className="card row suncard" style={{ width: '100%', textAlign: 'left' }} onClick={openSaathi}>
           <span className="round sun"><MicIcon size={24} color="#1a1612" /></span>
           <span className="grow"><b className="hi"><Loc hi="फ़ॉर्म मुश्किल लग रहा है?" pa="ਫ਼ਾਰਮ ਔਖਾ ਲੱਗ ਰਿਹਾ ਹੈ?" /></b><div className="small">Just speak. Saathi fills it for you.</div></span>
         </button>

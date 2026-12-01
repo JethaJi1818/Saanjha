@@ -95,7 +95,7 @@ function SaathiBox() {
           <div className="av"><MicIcon size={20} /></div>
           <div><b>Saanjha Saathi</b><div className="tiny muted">{T3('बोलकर सब काम करें', 'Do everything by voice', 'ਬੋਲ ਕੇ ਸਾਰਾ ਕੰਮ ਕਰੋ')}</div></div>
           <LangSwitch compact className="lang" />
-          <button className="iconbtn" style={{ background: '#f3ecdc' }} onClick={closeSaathi} aria-label="Close"><X size={20} /></button>
+          <button className="iconbtn" style={{ background: 'var(--n30)', border: 'none' }} onClick={closeSaathi} aria-label="Close"><X size={20} /></button>
         </div>
         {slots && me()?.role === 'farmer' && (
           <div className="slots">{slots.map((x) => <div key={x.label} className={'slot' + (x.value ? ' ok' : '')}>{x.value ? <Check size={11} strokeWidth={3} className="i" /> : null} {x.label}<b>{x.value ?? '—'}</b></div>)}</div>

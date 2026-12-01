@@ -45,22 +45,22 @@ export function RouteMap({ trip, highlight, only }: { trip: Trip; highlight?: st
   const vb = `${cx - w / 2} ${cy - h / 2} ${w} ${h}`
   return (
     <svg className="map" viewBox={vb} role="img" aria-label="Route map">
-      {Object.entries(POS).map(([n, [x, y]]) => <circle key={n} cx={x} cy={y} r={3 * k} fill="#cdbf9f" />)}
-      <polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" stroke="#1d5a44" strokeWidth={5 * k} strokeLinecap="round" strokeLinejoin="round" opacity=".9" />
+      {Object.entries(POS).map(([n, [x, y]]) => <circle key={n} className="mdot" cx={x} cy={y} r={3 * k} fill="#cdbf9f" />)}
+      <polyline className="mroad" points={pts.map((p) => p.join(',')).join(' ')} fill="none" stroke="#1d5a44" strokeWidth={5 * k} strokeLinecap="round" strokeLinejoin="round" opacity=".9" />
       {stops.map((s, i) => {
         const [x, y] = POS[s]
         const r = 11 * k
         return (
           <g key={s}>
-            <path d={`M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}Z`} fill={s === highlight ? '#c2255c' : '#f2b705'} stroke="#fff" strokeWidth={2 * k} />
-            <text x={x} y={y - 16 * k} textAnchor="middle" fontSize={15 * k} fontWeight="700" fill="#1a1612" stroke="#efe6d2" strokeWidth={4 * k} paintOrder="stroke">{s}</text>
+            <path d={`M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}Z`} className="mpin" fill={s === highlight ? '#c2255c' : '#f2b705'} stroke="#fff" strokeWidth={2 * k} />
+            <text className="mlbl" x={x} y={y - 16 * k} textAnchor="middle" fontSize={15 * k} fontWeight="700" fill="#1a1612" stroke="#efe6d2" strokeWidth={4 * k} paintOrder="stroke">{s}</text>
             {!only && <text x={x} y={y + 4 * k} textAnchor="middle" fontSize={10 * k} fontWeight="800" fill="#1a1612">{i + 1}</text>}
           </g>
         )
       })}
       <g>
-        <rect x={POS[trip.to][0] - 11 * k} y={POS[trip.to][1] - 11 * k} width={22 * k} height={22 * k} rx={4 * k} fill="#0f3b2e" />
-        <text x={POS[trip.to][0]} y={POS[trip.to][1] + 30 * k} textAnchor="middle" fontSize={15 * k} fontWeight="800" fill="#0f3b2e" stroke="#efe6d2" strokeWidth={4 * k} paintOrder="stroke">{trip.to}</text>
+        <rect x={POS[trip.to][0] - 11 * k} y={POS[trip.to][1] - 11 * k} width={22 * k} height={22 * k} rx={4 * k} className="mandi" fill="#0f3b2e" />
+        <text className="mandil" x={POS[trip.to][0]} y={POS[trip.to][1] + 30 * k} textAnchor="middle" fontSize={15 * k} fontWeight="800" fill="#0f3b2e" stroke="#efe6d2" strokeWidth={4 * k} paintOrder="stroke">{trip.to}</text>
       </g>
       {showTempo && (
         <g transform={`translate(${pos[0]},${pos[1]}) scale(${k})`}>
@@ -92,7 +92,7 @@ export function PriceSplit({ trip, you }: { trip: Trip; you: Load }) {
       <div className="kv"><span>Full tempo fare ({trip.km} km, {trip.vehicleType})</span><b>{inr(trip.fare)}</b></div>
       <div className="kv"><span>Your load</span><b>{you.kg} kg × {km(you.from, trip.to)} km</b></div>
       <div className="kv"><span>Your part of the trip</span><b>{pct}%</b></div>
-      <div className="splitbar"><div style={{ width: pct + '%', background: '#1d5a44' }} /><div style={{ width: 100 - pct + '%', background: '#e2d6bc' }} /></div>
+      <div className="splitbar"><div style={{ width: pct + '%', background: 'var(--field2)' }} /><div style={{ width: 100 - pct + '%', background: 'var(--rule)' }} /></div>
       <div className="kv"><span><b>Your share ({pct}% of {inr(trip.fare)})</b></span><b>{inr(Math.min(you.quoted, share))}</b></div>
       {others > 0 && <div className="small muted mt8">Shared with {others} other shipper{others > 1 ? 's' : ''}. Their details are private, and yours are private to them.</div>}
       <div className="formula">Everyone's share is worked out the same way: trip fare × (your kg × your km) ÷ (all kg × km on the trip). Your locked price never goes up.</div>

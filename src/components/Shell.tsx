@@ -6,6 +6,7 @@ import { openSaathi } from '../ui'
 import { Loc } from './Loc'
 import { Bell, ClipboardList, House, MapIcon, Package, CirclePlus, TrendingUp, User, Wallet } from './Icons'
 import { ChevronLeft } from 'lucide-react'
+import { ThemeToggle } from './ThemeToggle'
 
 export function Mark({ size = 26 }: { size?: number }) {
   return (
@@ -38,9 +39,10 @@ export function Top({ title, back }: { title?: string; back?: boolean | string }
       ) : (
         <div className="brand"><Mark />saanjha</div>
       )}
-      {u.role === 'driver' && !back && <NavLink to="/driver" className={'status-chip ' + (u.online !== false ? 'on' : 'off')}>{u.online !== false ? 'Online' : 'Offline'}</NavLink>}
+      {u.role === 'driver' && !back && <NavLink to="/driver" className={'status-chip ' + (u.online !== false ? 'on' : 'off')} title={u.online !== false ? 'Online' : 'Offline'} aria-label={u.online !== false ? 'You are online' : 'You are offline'}>{u.online !== false ? 'Online' : 'Offline'}</NavLink>}
       <div className="sp" />
       <NavLink to="/wallet" className="walletchip" aria-label="Wallet"><Wallet size={17} strokeWidth={2.4} />{inr(w.balance)}</NavLink>
+      <ThemeToggle />
       <NavLink to="/notices" className="iconbtn" aria-label="Notifications"><Bell size={21} />{unread > 0 && <span className="dot">{unread}</span>}</NavLink>
     </header>
   )

@@ -6,6 +6,7 @@ import { VILLAGES } from '../../data/geo'
 import type { VehicleType } from '../../data/types'
 import { toast } from '../../ui'
 import { LangSwitch } from '../../components/LangSwitch'
+import { ThemeSwitch } from '../../components/ThemeToggle'
 import { Bell, ChevronRight, CircleHelp, LogOut, Pencil, RotateCcw, Wallet } from '../../components/Icons'
 
 export default function Profile() {
@@ -36,6 +37,10 @@ export default function Profile() {
         <div className="sec">Language · ਭਾਸ਼ਾ · भाषा</div>
         <LangSwitch />
         <p className="tiny muted mt8">Changes Saathi's voice and the helper text shown beside English.</p>
+
+        <div className="sec">Appearance</div>
+        <ThemeSwitch />
+        <p className="tiny muted mt8">Dark mode is easier on the eyes at night and saves battery on most phones.</p>
 
         <div className="sec">Help</div>
         <Link to="/help" className="li"><span className="ic"><CircleHelp size={20} /></span><span className="grow"><b>Help & how it works</b></span><ChevronRight size={20} className="muted" /></Link>

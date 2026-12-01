@@ -42,7 +42,7 @@ export default function FarmerHome() {
         <button className="btn ghost mt12" onClick={() => nav('/farmer/post')}><Pencil size={18} /> Or fill a simple form <span className="hi small"><Loc hi="फ़ॉर्म भरें" pa="ਫ਼ਾਰਮ ਭਰੋ" /></span></button>
 
         {alert && (
-          <Link to={alert.link ?? '/notices'} className="card mt16" style={{ display: 'block', background: '#fff6e2', borderColor: '#f1d9a3' }}>
+          <Link to={alert.link ?? '/notices'} className="card mt16 suncard" style={{ display: 'block' }}>
             <b className="row" style={{ gap: 8 }}><TriangleAlert size={18} color="var(--warn)" /> Update on your load</b><div className="small mt8">{alert.text}</div>
           </Link>
         )}

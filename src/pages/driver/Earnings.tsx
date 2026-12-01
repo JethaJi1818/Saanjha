@@ -21,7 +21,7 @@ export default function Earnings() {
   const max = Math.max(1, ...days.map((d) => d.sum))
   const fill = week.length ? Math.round((week.reduce((a, p) => a + p.kg, 0) / week.length / (VEHICLES[u.vehicle?.type ?? 'Tata Ace'].cap)) * 100) : 0
   return (
-    <Screen title="Earnings & trips" back="/driver">
+    <Screen title="Earnings" back="/driver">
       <div className="page">
         <div className="stats">
           <div className="stat"><b>{today.length}</b><span>Trips today</span></div>

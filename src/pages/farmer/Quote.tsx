@@ -34,7 +34,7 @@ export default function Quote() {
     } catch (e: any) { setErr(e.message) }
   }
   return (
-    <Screen title="Choose your price" back>
+    <Screen title="Your price" back>
       <div className="page">
         <div className="card">
           <div className="meta"><CropIcon crop={d.crop} /> {d.crop} · {d.kg} kg</div>

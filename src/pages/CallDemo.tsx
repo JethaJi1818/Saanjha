@@ -5,6 +5,7 @@ import { acceptByCall, offersFor, postLoad, registerByCall, tripKg, tripLoads, u
 import { CROPS, VEHICLES, cropLocal, placeLocal } from '../data/geo'
 import { useLang } from '../i18n'
 import { LangSwitch } from '../components/LangSwitch'
+import { ThemeToggle } from '../components/ThemeToggle'
 import { quotes, type Quote } from '../data/pricing'
 import type { VehicleType } from '../data/types'
 import { inr } from '../lib'
@@ -147,7 +148,7 @@ export default function CallDemo() {
   const back = me() ? '/' : '/login'
   return (
     <div className="app nonav">
-      <header className="top"><Link to={back} className="back"><ChevronLeft size={24} />Back</Link><div className="sp" /><div className="brand" style={{ fontSize: 18 }}><Mark size={22} />saanjha</div></header>
+      <header className="top"><Link to={back} className="back"><ChevronLeft size={24} />Back</Link><div className="sp" /><div className="brand" style={{ fontSize: 18 }}><Mark size={22} />saanjha</div><ThemeToggle /></header>
       <div className="page">
         <h2>No smartphone? Just call.</h2>
         <p className="small muted mt8">Small farmers and older drivers use the same Saanjha over an ordinary phone call. Saathi talks; they answer by pressing a key. Try it below; it creates real loads and drivers in the demo data.</p>

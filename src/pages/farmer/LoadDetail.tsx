@@ -47,7 +47,7 @@ export default function LoadDetail() {
         <div className="meta"><CropIcon crop={l.crop} /> {l.crop} · {l.kg} kg · {dayLabel(l.day)}{l.byCall ? ' · booked by phone call' : ''}</div>
 
         {t?.rematchedFrom && l.status !== 'delivered' && (
-          <div className="card mt12" style={{ background: '#fff6e2', borderColor: '#f1d9a3' }}>
+          <div className="card mt12 suncard">
             <b className="row" style={{ gap: 8 }}><RefreshCw size={18} color="var(--warn)" /> Driver changed, nothing for you to do</b>
             <div className="small mt8">{t.rematchedFrom} cancelled. Saanjha re-matched you to {t.driverName} in seconds, at the same price or less.</div>
           </div>
