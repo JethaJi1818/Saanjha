@@ -60,10 +60,22 @@ Voice needs Chrome (Android or desktop) or Safari on iPhone, plus microphone per
 - Farmers on a shared trip see only how many others are on board, never their names, villages or fares.
 - On cancellation the trip is reassigned to the next suitable vehicle at the same fare or less.
 
+## AI brain: Lyzr agent
+
+Saathi's understanding runs on a **Lyzr Agent Studio** agent ("Saanjha Saathi", gpt-4o-mini, structured JSON output).
+It turns free speech in Hindi, Punjabi, English or a mix ("ਅੱਠ ਬੋਰੀਆਂ ਆਲੂ, khedi se khanna, parson share kar do")
+into a structured intent: crop, kg, village, mandi, day, share, or a short answer to a question.
+
+- The app does all pricing, pooling and booking itself; the AI never sets a price.
+- `api/saathi.ts` is a Vercel function that holds the Lyzr key and calls the agent; the browser never sees the key.
+- If the key isn't set, Lyzr is slow, or the reply is unusable, Saathi falls back to the built-in rule-based parser.
+- Agent prompt, schema and setup: [`lyzr/saathi-agent.md`](lyzr/saathi-agent.md).
+- To enable: set `LYZR_API_KEY` in Vercel → Project → Settings → Environment Variables, then redeploy.
+
 ## Tech
 
 - React + TypeScript + Vite, deployed on Vercel; installable on the home screen (PWA).
-- Browser speech APIs for speech-to-text and text-to-speech (`hi-IN`, `pa-IN`, `en-IN`; Punjabi speech falls back to a Hindi voice via Gurmukhi→Devanagari transliteration), with a rule-based Hindi/Punjabi/English parser for crops, quantities (kg, quintal, Devanagari and Gurmukhi numerals), villages, mandis and days.
+- Browser speech APIs for speech-to-text and text-to-speech (`hi-IN`, `pa-IN`, `en-IN`; Punjabi speech falls back to a Hindi voice via Gurmukhi→Devanagari transliteration), with a Lyzr AI agent for understanding and a rule-based Hindi/Punjabi/English parser as fallback for crops, quantities (kg, quintal, Devanagari and Gurmukhi numerals), villages, mandis and days.
 - Data is stored on the device (localStorage) with sample villages and loads around Ludhiana, so the prototype runs with no backend.
 
 ```bash

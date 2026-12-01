@@ -1,4 +1,5 @@
-import { CROPS, cropLocal, placeLocal } from '../data/geo'
+import { CROPS, MANDIS, VILLAGES, cropLocal, placeLocal } from '../data/geo'
+import type { AIResult, Intent } from './ai'
 import { quotes, type Quote } from '../data/pricing'
 import { acceptTrip, getState, me, offersFor, postLoad, skipTrip, tripById, tripKg, tripLoads, updateMe, wallet, waitingLoads, tripRoute } from '../data/store'
 import { inr } from '../lib'
@@ -6,7 +7,16 @@ import { has, NO, norm, parseLoad, YES } from './parse'
 
 export type Lang = 'hi' | 'pa' | 'en'
 export interface Reply { say: string; chips?: string[]; nav?: string; call?: 'helpline'; slots?: { label: string; value?: string }[] }
-export interface Agent { start(): Reply; handle(raw: string): Reply; demo: Record<Lang, string[]> }
+export interface Agent {
+  start(): Reply
+  handle(raw: string): Reply
+  /** act on the Lyzr agent's structured reading of what the user said; null = let the rule-based brain handle it */
+  handleAI(d: AIResult, raw: string): Reply | null
+  /** what Saathi knows right now, sent to the AI as context */
+  state(): unknown
+  demo: Record<Lang, string[]>
+}
+const VALID = { crop: new Set(CROPS.map((c) => c.id)), from: new Set<string>(VILLAGES), to: new Set<string>(MANDIS) }
 
 const L = (lang: Lang, hi: string, en: string, pa: string) => (lang === 'hi' ? hi : lang === 'pa' ? pa : en)
 const C = <T,>(lang: Lang, hi: T, en: T, pa: T) => (lang === 'hi' ? hi : lang === 'pa' ? pa : en)
@@ -65,7 +75,8 @@ export function farmerAgent(lang: Lang): Agent {
     { label: L(lang, 'कब / भाड़ा', 'When / fare', 'ਕਦੋਂ / ਭਾੜਾ'), value: pick ? `${pick.share ? dayW(pick.day, lang) : L(lang, 'अकेले', 'alone', 'ਇਕੱਲੇ')} · ${inr(pick.price)}` : undefined },
     { label: L(lang, 'भुगतान', 'Payment', 'ਭੁਗਤਾਨ'), value: stage === 'done' ? L(lang, 'सुरक्षित', 'Held safely', 'ਸੁਰੱਖਿਅਤ') : undefined },
   ]
-  const R = (say: string, chips?: string[], extra: Partial<Reply> = {}): Reply => ({ say, chips, slots: slots(), ...extra })
+  let lastChips: string[] | undefined = CH.crop
+  const R = (say: string, chips?: string[], extra: Partial<Reply> = {}): Reply => { lastChips = chips; return { say, chips, slots: slots(), ...extra } }
   const yesNo = () => C(lang, ['हाँ, बुक करो', 'नहीं, बदलना है'], ['Yes, book it', 'No, change something'], ['ਹਾਂ, ਬੁੱਕ ਕਰੋ', 'ਨਹੀਂ, ਬਦਲਣਾ ਹੈ'])
 
   function optionsLine() {
@@ -175,7 +186,62 @@ export function farmerAgent(lang: Lang): Agent {
     return null
   }
   const sorry = () => L(lang, 'माफ़ कीजिए, समझ नहीं आया। ', "Sorry, I didn't catch that. ", 'ਮਾਫ਼ ਕਰਨਾ, ਸਮਝ ਨਹੀਂ ਆਇਆ। ')
+
+  /* ---- AI (Lyzr) path ---- */
+  type K = 'crop' | 'kg' | 'from' | 'to'
+  function fieldsFrom(d: AIResult) {
+    const f: { crop?: string; kg?: number; from?: string; to?: string } = {}
+    if (d.crop && VALID.crop.has(d.crop)) f.crop = d.crop
+    if (typeof d.kg === 'number' && d.kg >= 20 && d.kg <= 3500) f.kg = Math.round(d.kg)
+    if (d.from && VALID.from.has(d.from)) f.from = d.from
+    if (d.to && VALID.to.has(d.to)) f.to = d.to
+    return f
+  }
+  function choose(d: AIResult): Quote | undefined {
+    const share = qs.filter((q) => q.share)
+    if (d.share === false) return qs[0]
+    if (d.day != null) return share.find((q) => q.day === d.day) ?? (d.share !== true && d.day === 0 ? qs[0] : undefined)
+    if (d.share === true) return share.find((q) => q.day === 1) ?? share[0]
+    return undefined
+  }
+  const GLOBAL_WORD: Partial<Record<Intent, string>> = { where: 'where', price: 'hisab', wallet: 'wallet', human: 'helpline', new_load: 'new load', cancel: 'cancel' }
+  function handleAI(d: AIResult): Reply | null {
+    if (d.intent === 'question' && d.answer) return R(d.answer, lastChips)
+    const g = GLOBAL_WORD[d.intent]
+    if (g) return globals(g)
+    // new or changed load details (ignore values the AI merely echoed back)
+    const f = fieldsFrom(d)
+    const keys = (Object.keys(f) as K[]).filter((k) => f[k] !== S[k])
+    const tooBig = typeof d.kg === 'number' && d.kg > 3500
+    if (keys.length || (tooBig && stage !== 'done')) {
+      if (stage === 'done') { if (d.intent !== 'load') return null; S = { from: home() } }
+      Object.assign(S, Object.fromEntries(keys.map((k) => [k, f[k]])))
+      if (tooBig) S.kg = undefined
+      stage = 'collect'; pick = undefined
+      const pre = (tooBig ? L(lang, 'एक लोड में ज़्यादा से ज़्यादा 35 क्विंटल जा सकता है, ज़्यादा हो तो दो लोड बनाइए। ', 'One load can be at most 35 quintals; for more, book two loads. ', 'ਇੱਕ ਲੋਡ ਵਿੱਚ ਵੱਧ ਤੋਂ ਵੱਧ 35 ਕੁਇੰਟਲ ਜਾ ਸਕਦਾ ਹੈ, ਵੱਧ ਹੋਵੇ ਤਾਂ ਦੋ ਲੋਡ ਬਣਾਓ। ') : '') + ack(keys)
+      const r = next(pre)
+      if ((stage as string) === 'option' && (d.day != null || d.share != null)) {
+        const p = choose(d)
+        if (p) { pick = p; stage = 'confirm'; return R(pre + confirmLine(), yesNo()) }
+      }
+      return r
+    }
+    if (stage === 'option' && (d.intent === 'choose' || d.intent === 'yes' || d.day != null || d.share != null)) {
+      const share = qs.filter((q) => q.share)
+      const p = choose(d) ?? (d.intent === 'yes' ? share.find((q) => q.day === 1) ?? share[0] ?? qs[0] : undefined)
+      if (p) { pick = p; stage = 'confirm'; return R(confirmLine(), yesNo()) }
+    }
+    if (stage === 'confirm') {
+      if (d.intent === 'choose' && (d.day != null || d.share != null)) { const p = choose(d); if (p) { pick = p; return R(confirmLine(), yesNo()) } }
+      if (d.intent === 'yes') return book()
+      if (d.intent === 'no' && qs.some((q) => q.share)) return optionsLine()
+    }
+    return null
+  }
+  const brief = (q: Quote) => ({ day: q.day, shared: q.share, price: q.price })
   return {
+    handleAI,
+    state: () => ({ stage, asking, known: S, options: stage === 'option' || stage === 'confirm' ? qs.map(brief) : undefined, picked: pick ? brief(pick) : undefined }),
     demo: {
       hi: ['मुझे 4 क्विंटल गेहूं भेजना है', 'खेड़ी से खन्ना मंडी', 'कल शेयर', 'हाँ बुक करो', 'मेरा भाड़ा कैसे बना?'],
       en: ['I want to send 4 quintals of wheat', 'From Kheri to Khanna mandi', 'Shared tomorrow', 'Yes, book it', 'How was my price set?'],
@@ -263,7 +329,17 @@ export function driverAgent(lang: Lang): Agent {
     if (has(t, W.offer)) return online() ? nextOffer() : offlineMsg()
     return null
   }
-  return {
+  const DRIVER_WORD: Partial<Record<Intent, string>> = { yes: 'yes', no: 'no', repeat: 'again', earnings: 'kamai', route: 'route', offline: 'offline', online: 'online', offers: 'kaam', human: 'helpline' }
+  const api: Agent = {
+    handleAI(d) {
+      if (d.intent === 'question' && d.answer) return { say: d.answer, chips: current() ? CH.offer : online() ? CH.done : CH.goOnline }
+      const w = DRIVER_WORD[d.intent]
+      return w ? api.handle(w) : null
+    },
+    state: () => {
+      const o = current()
+      return { online: online(), offer: o ? { to: o.to, kg: tripKg(o), fare: o.fare, day: o.day, farmers: tripLoads(o).length } : null }
+    },
     demo: {
       hi: ['हाँ ले लो', 'नहीं, छोड़ो', 'इस हफ़्ते कितना कमाया?'],
       en: ['Yes, take it', 'No, skip', 'How much did I earn this week?'],
@@ -294,4 +370,5 @@ export function driverAgent(lang: Lang): Agent {
       }
     },
   }
+  return api
 }
