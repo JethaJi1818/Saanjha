@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Loc } from '../../components/Loc'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Screen } from '../../components/Shell'
@@ -10,25 +10,34 @@ import { me, postLoad, useStore, waitingLoads, wallet } from '../../data/store'
 import { dayLabel, inr } from '../../lib'
 import { toast } from '../../ui'
 import type { Draft } from './PostLoad'
+import { clearDraft, draftComplete, setDraft, useDraft } from '../../voice/draft'
 
 export default function Quote() {
   useStore()
   const loc = useLocation()
   const nav = useNavigate()
-  const d = loc.state as Draft | undefined
+  const draft = useDraft()
+  const fromDraft = draftComplete(draft) ? { crop: draft.crop!, kg: draft.kg!, from: draft.from!, to: draft.to! } : undefined
+  const d = (loc.state as Draft | undefined) ?? fromDraft
+  const same = !!d && !!fromDraft && d.crop === fromDraft.crop && d.kg === fromDraft.kg && d.from === fromDraft.from && d.to === fromDraft.to
   const perishable = !!CROPS.find((c) => c.id === d?.crop)?.perishable
-  const qs = useMemo(() => (d ? quotes({ ...d, perishable }, waitingLoads()) : []), [d])
+  const qs = useMemo(() => (same && draft.options ? draft.options : d ? quotes({ ...d, perishable }, waitingLoads()) : []), [d?.crop, d?.kg, d?.from, d?.to, same && draft.options])
   const best = qs.find((q) => q.key === 'share1') ?? qs.filter((q) => q.share).sort((a, b) => a.price - b.price)[0]
-  const [sel, setSel] = useState(best?.key ?? 'alone')
+  const [sel, setSelS] = useState((same && draft.picked) || best?.key || 'alone')
+  const setSel = (k: string) => { setSelS(k); if (d) setDraft({ ...d, options: qs, picked: k }) }
+  useEffect(() => { if (same && draft.by === 'voice' && draft.picked) setSelS(draft.picked) }, [draft.v])
+  // keep Saathi in the picture when the farmer arrives here by hand
+  useEffect(() => { if (d && !same) setDraft({ ...d, options: qs }) }, [d?.crop, d?.kg, d?.from, d?.to])
   const [top, setTop] = useState(false)
   const [err, setErr] = useState('')
   if (!d) return <Navigate to="/farmer/post" replace />
-  const q = qs.find((x) => x.key === sel)!
+  const q = qs.find((x) => x.key === sel) ?? qs[0]
   const w = wallet(me()!.id)
   const short = Math.max(0, q.price - w.balance)
   function book() {
     try {
       const l = postLoad({ ...d!, day: q.day, share: q.share, price: q.price })
+      clearDraft()
       toast('Booked. Price locked.')
       nav(`/farmer/load/${l.id}`, { replace: true })
     } catch (e: any) { setErr(e.message) }

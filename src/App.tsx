@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { me, tick, useStore } from './data/store'
 import { Saathi } from './components/Saathi'
+import { CallBar } from './components/CallBar'
 import { CallScreen, Toast } from './components/Overlays'
 import Login from './pages/Login'
 import CallDemo from './pages/CallDemo'
@@ -56,6 +57,7 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Saathi />
+      <CallBar />
       <CallScreen />
       <Toast />
     </>

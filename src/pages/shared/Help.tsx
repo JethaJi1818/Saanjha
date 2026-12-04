@@ -21,7 +21,7 @@ export default function Help() {
     <Screen title="Help" back>
       <div className="page">
         <div className="btns">
-          <button className="btn sun" onClick={openSaathi}><Mic size={20} /> Ask Saathi</button>
+          <button className="btn sun" onClick={openSaathi}><Mic size={20} /> Call Saathi</button>
           <button className="btn" onClick={() => startCall({ name: 'Saanjha Helpline', sub: 'Support · Hindi / Punjabi', lines: [line('helpline', lang)], lang })}><Headphones size={20} /> Talk to a person</button>
         </div>
         <div className="sec">Questions</div>

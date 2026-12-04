@@ -69,7 +69,7 @@ export default function FarmerHome() {
         <div className="tiles">
           <Link to="/farmer/loads" className="tile t-green"><span className="ic"><Package size={22} /></span><b>My loads</b><span>Track and see history</span></Link>
           <Link to="/wallet" className="tile t-sun"><span className="ic"><Wallet size={22} /></span><b>{inr(w.balance)}</b><span>Wallet · {inr(w.held)} held safely</span></Link>
-          <button className="tile t-pink" onClick={() => startCall({ name: 'Saanjha Helpline', sub: 'Support · Hindi / Punjabi', lines: [line('helpline', lang)], lang })}><span className="ic"><Headphones size={22} /></span><b>Talk to a person</b><span>Free helpline call</span></button>
+          <button className="tile t-pink" onClick={openSaathi}><span className="ic"><Headphones size={22} /></span><b>Call helpline</b><span>Saathi answers 24×7, or a person</span></button>
           <Link to="/help" className="tile t-blue"><span className="ic"><CircleHelp size={22} /></span><b>How it works</b><span>Prices, safety, payments</span></Link>
         </div>
 

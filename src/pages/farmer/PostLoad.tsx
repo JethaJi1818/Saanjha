@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Loc } from '../../components/Loc'
 import { useNavigate } from 'react-router-dom'
 import { Screen, MicIcon } from '../../components/Shell'
@@ -6,6 +6,7 @@ import { CROPS, MANDIS, VILLAGES, VEGETABLES, cropOf, isVeg, placeLocal } from '
 import { useLang } from '../../i18n'
 import { me } from '../../data/store'
 import { openSaathi } from '../../ui'
+import { getDraft, setDraft, useDraft } from '../../voice/draft'
 import { ChevronDown, CropIcon, Store, SaladIcon as Salad } from '../../components/Icons'
 
 export interface Draft { crop: string; kg: number; from: string; to: string }
@@ -14,15 +15,29 @@ export default function PostLoad() {
   const nav = useNavigate()
   const u = me()!
   const lang = useLang()
-  const [crop, setCrop] = useState('Wheat')
+  const d0 = getDraft()
+  const [crop, setCropS] = useState(d0.crop ?? 'Wheat')
   const [vegOpen, setVegOpen] = useState(false)
   const local = (c: { hi: string; pa: string }) => (lang === 'pa' ? c.pa : c.hi)
   const TOP = CROPS.filter((c) => c.group !== 'veg')
-  const [unit, setUnit] = useState<'q' | 'kg'>('q')
-  const [qty, setQty] = useState(4)
-  const [from, setFrom] = useState(u.village === 'Samrala' ? 'Kheri' : u.village)
-  const [to, setTo] = useState('Khanna Mandi')
+  const [unit, setUnit] = useState<'q' | 'kg'>(d0.kg && d0.kg % 100 ? 'kg' : 'q')
+  const [qty, setQtyS] = useState(d0.kg ? (d0.kg % 100 ? d0.kg : d0.kg / 100) : 4)
+  const [from, setFromS] = useState(d0.from ?? (u.village === 'Samrala' ? 'Kheri' : u.village))
+  const [to, setToS] = useState(d0.to ?? 'Khanna Mandi')
   const kg = Math.round(unit === 'q' ? qty * 100 : qty)
+  // what the farmer taps reaches Saathi; what Saathi hears shows up here
+  const setCrop = (c: string) => { setCropS(c); setDraft({ crop: c }) }
+  const setQty = (n: number) => { setQtyS(n); setDraft({ kg: Math.round(unit === 'q' ? n * 100 : n) }) }
+  const setFrom = (v: string) => { setFromS(v); setDraft({ from: v }) }
+  const setTo = (v: string) => { setToS(v); setDraft({ to: v }) }
+  const draft = useDraft()
+  useEffect(() => {
+    if (draft.by !== 'voice') return
+    if (draft.crop) setCropS(draft.crop)
+    if (draft.kg) { const q = draft.kg % 100 === 0; setUnit(q ? 'q' : 'kg'); setQtyS(q ? draft.kg / 100 : draft.kg) }
+    if (draft.from) setFromS(draft.from)
+    if (draft.to) setToS(draft.to)
+  }, [draft.v])
   const err = kg < 20 ? 'Minimum 20 kg' : kg > 3500 ? 'Maximum 3,500 kg (35 quintals) per load. Split bigger loads.' : ''
   const step = unit === 'q' ? 1 : 50
   return (
@@ -58,8 +73,8 @@ export default function PostLoad() {
 
         <div className="label">How much? <span className="hi"><Loc hi="कितना?" pa="ਕਿੰਨਾ?" /></span></div>
         <div className="seg" style={{ marginBottom: 8 }}>
-          <button className={unit === 'q' ? 'on' : ''} onClick={() => { if (unit !== 'q') { setUnit('q'); setQty(Math.max(1, Math.round(qty / 100))) } }}>Quintal <span className="hi"><Loc hi="क्विंटल" pa="ਕੁਇੰਟਲ" /></span></button>
-          <button className={unit === 'kg' ? 'on' : ''} onClick={() => { if (unit !== 'kg') { setUnit('kg'); setQty(qty * 100) } }}>Kilo <span className="hi"><Loc hi="किलो" pa="ਕਿੱਲੋ" /></span></button>
+          <button className={unit === 'q' ? 'on' : ''} onClick={() => { if (unit !== 'q') { setUnit('q'); setQtyS(Math.max(1, Math.round(qty / 100))) } }}>Quintal <span className="hi"><Loc hi="क्विंटल" pa="ਕੁਇੰਟਲ" /></span></button>
+          <button className={unit === 'kg' ? 'on' : ''} onClick={() => { if (unit !== 'kg') { setUnit('kg'); setQtyS(qty * 100) } }}>Kilo <span className="hi"><Loc hi="किलो" pa="ਕਿੱਲੋ" /></span></button>
         </div>
         <div className="stepper">
           <button onClick={() => setQty(Math.max(unit === 'q' ? 1 : 20, qty - step))} aria-label="Less">−</button>

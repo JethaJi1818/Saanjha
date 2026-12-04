@@ -60,7 +60,27 @@ Voice needs Chrome (Android or desktop) or Safari on iPhone, plus microphone per
 - Farmers on a shared trip see only how many others are on board, never their names, villages or fares.
 - On cancellation the trip is reassigned to the next suitable vehicle at the same fare or less.
 
-## AI brain: Lyzr agent
+## Call-first Saathi (Lyzr agent runs the conversation)
+
+Tap the mic, the yellow "Speak" card or "Call helpline" and Saanjha starts a **hands-free call with Saathi**.
+A compact call bar sits at the bottom; the app behind it changes as you talk.
+
+- **Saathi leads the conversation** (Lyzr agent "Saanjha Saathi Call", gemini-3.1-flash-lite). It talks like a person,
+  asks one thing at a time in Hindi, Punjabi or English, and tells the app what to do.
+- **The app does the work** and shows it: the Send form fills itself, the price page opens and highlights the
+  chosen option, the booked load opens, the driver's trip page ticks off pickups.
+- Farmer by voice: send a load (crop → quantity → village → mandi → price choice → read-back → book), add money,
+  track the tempo, cancel, message or call the driver, wallet, language, dark mode, talk to a human.
+- Driver by voice: go online/offline, hear offers and accept or skip, confirm each pickup, give delivery codes,
+  earnings, withdraw to UPI, message or call a farmer, hand the trip over.
+- **Safe by design**: prices, matching and money stay in the app's code. Booking, top-ups, withdrawals and
+  cancellations run only after a spoken "yes"; any rupee amount the agent says must come from the app's data,
+  otherwise the app speaks its own line. Without the AI (no key, offline) the classic Saathi panel takes over.
+- Code: `api/talk.ts` (server, holds the key) · `src/voice/call.ts` (app snapshot, actions, checks) ·
+  `src/components/CallBar.tsx` (call UI and listen/speak loop) · `src/voice/draft.ts` (form ↔ voice sync).
+  Agent prompt and schema: [`lyzr/saathi-call-agent.md`](lyzr/saathi-call-agent.md).
+
+## Classic Saathi: Lyzr intent agent
 
 Saathi's understanding runs on a **Lyzr Agent Studio** agent ("Saanjha Saathi", gpt-4o-mini, structured JSON output).
 It turns free speech in Hindi, Punjabi, English or a mix ("ਅੱਠ ਬੋਰੀਆਂ ਆਲੂ, khedi se khanna, parson share kar do")
