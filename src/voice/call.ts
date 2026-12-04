@@ -350,7 +350,9 @@ function screenPath(s: string, id: string | undefined, farmer: boolean) {
 const DIGITS: Record<string, string> = {}
 for (let i = 0; i < 10; i++) { DIGITS[String.fromCharCode(0x966 + i)] = String(i); DIGITS[String.fromCharCode(0xa66 + i)] = String(i) }
 const ascii = (s: string) => s.replace(/[०-९੦-੯]/g, (c) => DIGITS[c])
-const numbers = (s: string) => (ascii(s).replace(/(\d),(?=\d)/g, '$1').match(/\d+(?:\.\d+)?/g) ?? []).map(Number)
+// "4 7 1 9" or "4-7-1-9" (a delivery code read digit by digit) counts as one number, 4719
+const joinSpelled = (s: string) => s.replace(/(?<!\d)\d(?:[ \-.,]{1,2}\d){3,}(?!\d)/g, (m) => m.replace(/\D/g, ''))
+const numbers = (s: string) => (joinSpelled(ascii(s).replace(/(\d),(?=\d{2})/g, '$1')).match(/\d+(?:\.\d+)?/g) ?? []).map(Number)
 /** every amount of 100 or more in `say` must appear in the data the agent was given */
 export function numbersOk(say: string, ...data: unknown[]) {
   const allowed = new Set(numbers(JSON.stringify(data)))
