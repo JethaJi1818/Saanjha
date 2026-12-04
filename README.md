@@ -92,6 +92,26 @@ into a structured intent: crop, kg, village, mandi, day, share, or a short answe
 - Agent prompt, schema and setup: [`lyzr/saathi-agent.md`](lyzr/saathi-agent.md).
 - To enable: set `LYZR_API_KEY` in Vercel → Project → Settings → Environment Variables, then redeploy.
 
+## Saanjha HQ (team dashboard)
+
+A third login on the first screen, **Saanjha HQ**, opens a desktop dashboard for the Saanjha team at `/admin`. No password yet; it is a prototype.
+
+It runs on its own sample network for Ludhiana district (about 950 farmers, 46 drivers, 60 days of loads), generated in the browser from a fixed seed. It is deliberately not wired to the phone prototype, so it shows what HQ would see once many farmers and drivers use Saanjha.
+
+| Page | What it shows |
+|---|---|
+| Overview | Live map of today's trips (moving tempos, waiting loads), activity feed, KPIs, loads per day, mandi demand, alerts |
+| Trips | Every trip with filters and search; a drawer with the timeline, each farmer's price vs sending alone, and the driver |
+| Matching desk | Pools still waiting for a driver, nearest free drivers to offer them to, and merge suggestions for part-full tempos |
+| Alerts | Perishable loads without a driver, wrong delivery codes, payouts stuck at the bank, helpline handovers |
+| Farmers, Drivers | Tables with drawers: history, savings, earnings by week, payouts |
+| Analytics | Cost per quintal shared vs alone, tempo fill, wait-for-driver times, mandi by weekday heatmap, crop mix, booking channels, next-week estimate |
+| Payments | Money held, released, withdrawn and refunded |
+| Saathi AI calls | Calls per day, outcomes, reply time, languages, Lyzr credits, call excerpts |
+| Pricing | Vehicle rates and a shared-trip simulator that shows each farmer's split |
+
+Code lives in `src/admin/` and loads only when `/admin` is opened.
+
 ## Tech
 
 - React + TypeScript + Vite, deployed on Vercel; installable on the home screen (PWA).

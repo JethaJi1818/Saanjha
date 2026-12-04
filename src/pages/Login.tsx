@@ -6,7 +6,7 @@ import { VILLAGES } from '../data/geo'
 import type { Role, VehicleType } from '../data/types'
 import { Mark } from '../components/Shell'
 import { LangSwitch } from '../components/LangSwitch'
-import { ChevronRight, MessageSquareText, Smartphone, Sprout, Truck } from '../components/Icons'
+import { ChevronRight, MessageSquareText, Smartphone, Sprout, Truck, LayoutDashboard } from '../components/Icons'
 import { ChevronLeft } from 'lucide-react'
 import { ThemeToggle } from '../components/ThemeToggle'
 
@@ -63,6 +63,9 @@ export default function Login() {
             <button className={'rolecard' + (role === 'driver' ? ' sel' : '')} onClick={() => { setRole('driver'); setStep('phone') }}>
               <span className="e"><Truck size={30} /></span><span className="grow"><b>Driver / Owner</b><span className="hi muted"><Loc hi="ड्राइवर · गाड़ी है" pa="ਡਰਾਈਵਰ · ਗੱਡੀ ਹੈ" /></span></span><ChevronRight size={22} className="muted" />
             </button>
+            <Link to="/admin" className="rolecard hqcard">
+              <span className="e"><LayoutDashboard size={30} /></span><span className="grow"><b>Saanjha HQ</b><span className="muted">Team dashboard, opens on a laptop</span></span><ChevronRight size={22} className="muted" />
+            </Link>
             <div className="label mt16">Quick demo <span className="hi"><Loc hi="डेमो" pa="ਡੈਮੋ" /></span></div>
             <div className="btns">
               <button className="btn ghost sm demo" onClick={() => demo('u-gurpreet')}>Gurpreet Singh<small>Farmer · Kheri</small></button>

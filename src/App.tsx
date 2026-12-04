@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { me, tick, useStore } from './data/store'
 import { Saathi } from './components/Saathi'
@@ -19,6 +19,8 @@ import Notices from './pages/shared/Notices'
 import Profile from './pages/shared/Profile'
 import Help from './pages/shared/Help'
 import Chat from './pages/shared/Chat'
+
+const AdminApp = lazy(() => import('./admin/AdminApp'))
 
 function Guard({ role, children }: { role?: 'farmer' | 'driver'; children: JSX.Element }) {
   useStore()
@@ -54,6 +56,7 @@ export default function App() {
         <Route path="/profile" element={<Guard><Profile /></Guard>} />
         <Route path="/help" element={<Guard><Help /></Guard>} />
         <Route path="/chat/:tripId" element={<Guard><Chat /></Guard>} />
+        <Route path="/admin/*" element={<Suspense fallback={<div style={{ position: 'fixed', inset: 0, background: '#f1f3f8' }} />}><AdminApp /></Suspense>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Saathi />

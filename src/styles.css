@@ -521,3 +521,7 @@ h3{font-size:17px;font-weight:700}
 .cb-m.me{background:var(--sarson);color:#1a1612;align-self:flex-end}
 body.oncall .app{padding-bottom:300px}
 body.oncall .fab{display:none}
+
+.rolecard.hqcard{border-style:dashed}
+.rolecard.hqcard .e{color:#2e3a8c;background:#e8eaf6}
+[data-theme="dark"] .rolecard.hqcard .e{color:#aeb6f0;background:#23264a}

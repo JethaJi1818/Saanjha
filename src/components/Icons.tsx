@@ -5,7 +5,7 @@ export {
   TrendingUp, CircleHelp, Lock, ShieldCheck, Check, X, ArrowRight, RefreshCw, Undo2, Landmark, Search, Pencil, Calendar, MapPin, Fuel, Store,
   Star, Repeat, Volume2, Keyboard, Play, Send, Square, Info, TriangleAlert, Banknote, Smartphone, Clock, Route, ChevronRight, LogOut, RotateCcw,
   CircleCheckBig, Handshake, PartyPopper, Truck, Tractor, Headphones, ClipboardList, MessageSquareText, BellRing, Moon, ArrowLeftRight, CornerDownLeft,
-  CirclePlus, Scale, PhoneCall, Hash, Power, ChevronDown, Salad as SaladIcon,
+  CirclePlus, Scale, PhoneCall, Hash, Power, LayoutDashboard, ChevronDown, Salad as SaladIcon,
 } from 'lucide-react'
 
 // Lucide has no potato; a simple matching line icon
