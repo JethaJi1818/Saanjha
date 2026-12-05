@@ -267,11 +267,16 @@ export function execute(a: Action, ctx: { lastUser: string; lang: Lang }): Outco
         const t = activeTripOf(u.id)
         if (!t) return ERR('pickup', 'no_active_trip')
         const left = liveStops(t).filter((l) => !t.pickedLoadIds.includes(l.id))
-        const l = (a.id && left.find((x) => x.id === a.id)) || left[0]
-        if (!l) return ERR('pickup', 'all_already_picked')
-        pickUp(t.id, l.id)
+        if (!left.length) return ERR('pickup', 'all_already_picked')
+        // "picked up at Bhagwanpura and Rampur too" names several stops in one breath: take every stop the driver named
+        const said = ctx.lastUser ?? ''
+        const named = left.filter((x) => said.includes(x.from) || (HINDI[x.from] && said.includes(HINDI[x.from])) || (PUNJABI[x.from] && said.includes(PUNJABI[x.from])) || said.includes(x.farmerName.split(' ')[0]))
+        const first = (a.id && left.find((x) => x.id === a.id)) || left[0]
+        const take = named.length > 1 ? named : [first]
+        take.forEach((x) => pickUp(t.id, x.id))
+        const l = take[0]
         const rest = liveStops(t).filter((x) => !t.pickedLoadIds.includes(x.id))
-        return { go: `/driver/trip/${t.id}`, result: { of: 'pickup', picked: { farmer: l.farmerName, crop: l.crop, kg: l.kg, village: l.from }, remaining: rest.map((x) => ({ farmer: x.farmerName, village: x.from, kg: x.kg })), all_picked: rest.length === 0, to: t.to } }
+        return { go: `/driver/trip/${t.id}`, result: { of: 'pickup', picked: take.length > 1 ? take.map((x) => ({ farmer: x.farmerName, crop: x.crop, kg: x.kg, village: x.from })) : { farmer: l.farmerName, crop: l.crop, kg: l.kg, village: l.from }, remaining: rest.map((x) => ({ farmer: x.farmerName, village: x.from, kg: x.kg })), all_picked: rest.length === 0, to: t.to, codes_needed_at_mandi: rest.length === 0 ? liveStops(t).filter(needsCode).map((x) => x.farmerName) : undefined } }
       }
       case 'deliver': {
         const t = activeTripOf(u.id)

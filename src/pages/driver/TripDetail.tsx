@@ -23,6 +23,9 @@ export function ActiveTrip() {
 
 const REASONS = ['Vehicle broke down', 'Feeling unwell', 'Family emergency', 'Got stuck on another job', 'Other']
 
+/** pickups start 7:30 AM, 20 minutes apart */
+const pickupTime = (i: number) => { const m = 7 * 60 + 30 + i * 20; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} AM` }
+
 export default function TripDetail() {
   const s = useStore()
   const { id } = useParams()
@@ -61,7 +64,7 @@ export default function TripDetail() {
           const done = t.pickedLoadIds.includes(l.id)
           return (
             <div key={l.id} className="card" style={{ opacity: done ? .75 : 1 }}>
-              <div className="between"><b>{i + 1}. {l.from}</b>{done ? <span className="pill ok"><Check size={13} strokeWidth={3} /> Picked</span> : <span className="pill dim">7:{30 + i * 20} AM</span>}</div>
+              <div className="between"><b>{i + 1}. {l.from}</b>{done ? <span className="pill ok"><Check size={13} strokeWidth={3} /> Picked</span> : <span className="pill dim">{pickupTime(i)}</span>}</div>
               <div className="meta mt8">{l.farmerName} · <CropIcon crop={l.crop} /> {l.crop} {l.kg} kg{l.byCall ? ' · booked by call' : ''}</div>
               {!done && t.status !== 'delivered' && (
                 <div className="btns b3 mt12">
