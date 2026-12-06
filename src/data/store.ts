@@ -81,6 +81,24 @@ function seed(): State {
 
 let state: State = load()
 const listeners = new Set<() => void>()
+// Each tab keeps its own login, so a farmer and a driver can use Saanjha side by side on one computer.
+const SKEY = 'saanjha:session'
+// A new tab starts as whoever last logged in, then keeps that login even if another tab switches user.
+let tabSession: string | undefined = (() => {
+  try {
+    const s = sessionStorage.getItem(SKEY) ?? state.sessionId
+    if (s) sessionStorage.setItem(SKEY, s)
+    return s ?? undefined
+  } catch { return undefined }
+})()
+const sid = () => tabSession ?? state.sessionId
+// Another tab changed the data (a booking, an accepted trip, a delivery): show it here at once.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key !== KEY || !e.newValue) return
+    try { const s = JSON.parse(e.newValue); if (s.v === 2) { state = s; listeners.forEach((l) => l()) } } catch {}
+  })
+}
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY)
@@ -103,7 +121,7 @@ export function useStore(): State {
 export const getState = () => state
 
 /* ---------- helpers ---------- */
-export const me = () => state.users.find((u) => u.id === state.sessionId)
+export const me = () => state.users.find((u) => u.id === sid())
 export const wallet = (id: string): Wallet => (state.wallets[id] ??= { balance: 0, held: 0, txns: [] })
 export const loadById = (id: string) => state.loads.find((l) => l.id === id)
 export const tripById = (id?: string) => state.trips.find((t) => t.id === id)
@@ -141,17 +159,23 @@ export function createUser(u: Omit<User, 'id'>) {
   commit()
   return user
 }
-export function login(id: string) { state.sessionId = id; commit() }
-export function logout() { state.sessionId = undefined; commit() }
+export function login(id: string) {
+  tabSession = id; try { sessionStorage.setItem(SKEY, id) } catch {}
+  state.sessionId = id; commit()
+}
+export function logout() {
+  tabSession = undefined; try { sessionStorage.removeItem(SKEY) } catch {}
+  state.sessionId = undefined; commit()
+}
 export function updateMe(patch: Partial<User>) {
-  state.users = state.users.map((u) => (u.id === state.sessionId ? { ...u, ...patch } : u))
+  state.users = state.users.map((u) => (u.id === sid() ? { ...u, ...patch } : u))
   commit()
 }
 export function setOnline(on: boolean) {
   updateMe({ online: on })
 }
 export function setSetting<K extends keyof State['settings']>(k: K, v: State['settings'][K]) { state.settings = { ...state.settings, [k]: v }; commit() }
-export function resetDemo() { const keep = state.sessionId; state = seed(); if (keep && state.users.some((u) => u.id === keep)) state.sessionId = keep; commit() }
+export function resetDemo() { const keep = sid(); state = seed(); if (keep && state.users.some((u) => u.id === keep)) state.sessionId = keep; commit() }
 
 /* ---------- farmer ---------- */
 export function waitingLoads() { return state.loads.filter((l) => l.seed && l.status === 'searching' && !l.tripId) }
@@ -219,13 +243,13 @@ function refund(l: Load, note: string, amount = l.quoted) {
 }
 
 export function topUp(amount: number, via: string) {
-  const id = state.sessionId!
+  const id = sid()!
   wallet(id).balance += amount
   txn(id, amount, 'topup', `Added from UPI (${via})`)
   commit()
 }
 export function withdraw(amount: number, upi: string) {
-  const id = state.sessionId!
+  const id = sid()!
   const w = wallet(id)
   if (amount > w.balance) throw new Error('Amount is more than your balance')
   w.balance -= amount
@@ -254,7 +278,7 @@ const dayWord = (d: number) => (d === 0 ? 'today' : d === 1 ? 'tomorrow' : 'day 
 
 export function skipTrip(tripId: string) {
   const t = tripById(tripId)!
-  t.skippedBy = [...t.skippedBy, state.sessionId!]
+  t.skippedBy = [...t.skippedBy, sid()!]
   commit()
 }
 export function pickUp(tripId: string, loadId: string) {
@@ -341,7 +365,7 @@ export function sendMessage(tripId: string, m: { kind: 'text' | 'voice'; text?: 
 }
 export const messagesFor = (tripId: string): Message[] => state.messages.filter((m) => m.tripId === tripId)
 export function markRead() {
-  state.notices = state.notices.map((n) => (n.userId === state.sessionId ? { ...n, read: true } : n))
+  state.notices = state.notices.map((n) => (n.userId === sid() ? { ...n, read: true } : n))
   commit()
 }
 
