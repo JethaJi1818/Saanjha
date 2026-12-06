@@ -96,7 +96,11 @@ const sid = () => tabSession
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => {
     if (e.key !== KEY || !e.newValue) return
-    try { const s = JSON.parse(e.newValue); if (s.v === 2) { state = s; listeners.forEach((l) => l()) } } catch {}
+    try {
+      const s = JSON.parse(e.newValue)
+      // Language belongs to each phone: another tab's change of language stays there.
+      if (s.v === 2) { state = { ...s, settings: { ...s.settings, lang: state.settings.lang } }; listeners.forEach((l) => l()) }
+    } catch {}
   })
 }
 function load(): State {
