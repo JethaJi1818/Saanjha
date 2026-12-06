@@ -91,7 +91,7 @@ let tabSession: string | undefined = (() => {
     return s ?? undefined
   } catch { return undefined }
 })()
-const sid = () => tabSession ?? state.sessionId
+const sid = () => tabSession
 // Another tab changed the data (a booking, an accepted trip, a delivery): show it here at once.
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => {
