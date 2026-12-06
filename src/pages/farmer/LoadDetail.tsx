@@ -57,7 +57,7 @@ export default function LoadDetail() {
           <div className="card dark mt12">
             <div className="row"><span className="ico dark"><Search size={22} /></span><div><b>Finding a driver…</b><div className="small muted">Your trip is on offer to tempo owners near {l.from}.</div></div></div>
             {n > 0 && <div className="small mt12"><Handshake size={15} className="i" /> Sharing the tempo with {n} other shipper{n > 1 ? 's' : ''} going to {l.to}.</div>}
-            <div className="tiny mt12" style={{ opacity: .7 }}>Demo: log out and log in as a driver to accept it, or turn on “Auto-match drivers” in Profile.</div>
+            <div className="tiny mt12" style={{ opacity: .7 }}>Demo: open Saanjha in another tab and log in as a driver to accept it, or turn on “Auto-match drivers” in Profile.</div>
           </div>
         )}
 
